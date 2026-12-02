@@ -34,13 +34,10 @@ attaches `pediment-website.zip`. The theme updates itself from GitHub releases i
 Appearance → Themes (`inc/ThemeUpdater.php`), or install the zip via Appearance → Themes →
 Add New → Upload.
 
-**Production (https://pedimenttheme.com/): do not press Apply plan.** The manifest does not match
-the live site (it has no About page, and its contact page is "Contact us"), so Apply plan would
-create pages next to the live ones. Elsewhere, Settings → Pediment Theme → Seeding → Preview
-plan, then Apply plan, creates any page or menu a release added; it adds only what is missing
-and never changes anything a person made.
+**Production is https://pediment.dev/**, a Coolify service on bcloud-2. It started on 2026-12-02
+from a fresh seed of this repo, so the manifest matches it. `deploy/README.md` has the hosts,
+DNS, WP-CLI access, backups and release steps. The seed plan (`wp pediment seed --dry-run`, or
+Preview plan in wp-admin) creates any page or menu a release added; it adds only what is
+missing and never changes anything a person made.
 
-The Pediment plugin updates itself through wp-admin. Pediment 4 hides the legacy `pediment/*`
-blocks and Pediment 5 deletes them: convert a site in Settings → Pediment Theme → Convert legacy
-blocks (preview first) before it gets 5.0. The steps for this site are in
-`docs/superpowers/plans/2026-10-19-pediment-4-update.md` ("Production runbook").
+The old site on konsoleH webhosting (pedimenttheme.com, www721) is no longer maintained.
