@@ -4,7 +4,9 @@
 # restart. deploy/README.md has the steps.
 #
 # Coolify fills the SERVICE_* variables itself (generated user and passwords) and routes
-# https://pediment.dev and https://www.pediment.dev to the wordpress container.
+# https://pediment.dev, https://www.pediment.dev and the old https://pedimenttheme.com and
+# https://www.pedimenttheme.com to the wordpress container. Apache sends the old domain to
+# pediment.dev with a 301.
 services:
   wordpress:
     image: wordpress:7.1.5-php8.3-apache
@@ -36,6 +38,15 @@ services:
           ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
         </IfModule>
         Header always set Strict-Transport-Security "max-age=31536000"
+        CONF
+        # The old domain: 301 to the same path on pediment.dev. It goes in sites-enabled,
+        # after 000-default.conf, so the WordPress vhost stays the default for other hosts.
+        cat > /etc/apache2/sites-enabled/pedimenttheme-redirect.conf <<'CONF'
+        <VirtualHost *:80>
+          ServerName pedimenttheme.com
+          ServerAlias www.pedimenttheme.com
+          Redirect permanent / https://pediment.dev/
+        </VirtualHost>
         CONF
         exec /usr/local/bin/docker-entrypoint.sh apache2-foreground
     environment:

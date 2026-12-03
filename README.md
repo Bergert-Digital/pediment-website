@@ -40,4 +40,5 @@ DNS, WP-CLI access, backups and release steps. The seed plan (`wp pediment seed 
 Preview plan in wp-admin) creates any page or menu a release added; it adds only what is
 missing and never changes anything a person made.
 
-The old site on konsoleH webhosting (pedimenttheme.com, www721) is no longer maintained.
+The old domain pedimenttheme.com points to the same server and redirects (301) to pediment.dev.
+The old site on konsoleH webhosting (www721) is no longer maintained.
