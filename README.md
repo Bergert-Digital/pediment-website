@@ -41,4 +41,4 @@ Preview plan in wp-admin) creates any page or menu a release added; it adds only
 missing and never changes anything a person made.
 
 The old domain pedimenttheme.com points to the same server and redirects (301) to pediment.dev.
-The old site on konsoleH webhosting (www721) is no longer maintained.
+The old konsoleH webhosting (www721) was cancelled on 2026-12-03.
