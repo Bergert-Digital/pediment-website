@@ -5,7 +5,7 @@
   "description": "Demo and showcase site for the Pediment site engine.",
   "pediment": {
     "template": "4.3.0",
-    "plugin": "4.3.0"
+    "plugin": "6.11.0"
   },
   "scripts": {
     "env:start": "wp-env start && wp-env run cli wp theme activate pediment-website && wp-env run cli wp plugin activate pediment-plugin mcp-adapter && wp-env run cli wp rewrite structure '/%postname%/' --hard && wp-env run cli wp option update blogname 'Pediment'",
