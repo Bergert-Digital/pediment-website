@@ -36,6 +36,9 @@ html { scroll-behavior: smooth; }
 /* The eyebrow is indigo on light bands and soft indigo on the dark band. */
 .is-style-band-dark .is-style-eyebrow.is-style-eyebrow { color: var(--wp--custom--color--accent-on-dark); }
 
+/* Footer: the legal links keep the same gap as the menu links next to them. */
+.site-footer .wp-block-pediment-legal-links__list { gap: var(--wp--preset--spacing--40); }
+
 /* Split sections: text and one visual. Text comes first in the markup, so it
    comes first on phones; .pw-flip puts the visual on the left on wide screens. */
 @media (min-width: 782px) {

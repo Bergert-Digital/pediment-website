@@ -12,9 +12,16 @@ return array(
 	'version' => 1,
 	'pages' => array(
 		'home' => array( 'title' => 'Home', 'pattern' => 'pediment-website/home', 'front_page' => true ),
-		'about' => array( 'title' => 'About', 'pattern' => 'pediment-website/about' ),
-		'features' => array( 'title' => 'Features', 'pattern' => 'pediment-website/features' ),
-		'contact' => array( 'title' => 'Contact', 'pattern' => 'pediment-website/contact' ),
+		'legal-notice' => array(
+			'title'   => 'Legal notice',
+			'pattern' => 'pediment-website/legal-notice',
+			'excerpt' => 'Legal notice (Impressum) of BergBytes GmbH i.G., the company behind Pediment.',
+		),
+		'privacy' => array(
+			'title'   => 'Privacy policy',
+			'pattern' => 'pediment-website/privacy',
+			'excerpt' => 'How pediment.dev handles personal data. The site sets no cookies and uses no tracking.',
+		),
 	),
 	'media' => array(
 		'logo' => array( 'file' => 'seed/media/pediment-logo.png', 'title' => 'Pediment logo' ),
