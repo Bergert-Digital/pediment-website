@@ -22,9 +22,10 @@ Technical but plain-spoken. Confident, concrete, no marketing fluff.
 ## Pages at launch
 
 - Home (`home`)
-- About (`about`)
-- Features (`features`)
-- Contact (`contact`)
+- Legal notice (`legal-notice`), BergBytes GmbH i.G.
+- Privacy policy (`privacy`)
+
+About, Features and Contact were removed on 2026-12-04: the homepage tells the whole story.
 
 ## Brand
 
