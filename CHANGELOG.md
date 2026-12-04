@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.0](https://github.com/Bergert-Digital/pediment-website/compare/v1.4.0...v1.5.0) (2026-12-04)
+
+
+### Features
+
+* **content:** add the legal notice and privacy policy ([6d7a218](https://github.com/Bergert-Digital/pediment-website/commit/6d7a218208a1120f993e1d8148cf982e2385c2d5))
+* **content:** add the legal notice and privacy policy ([a5e3c97](https://github.com/Bergert-Digital/pediment-website/commit/a5e3c973320f744506856cdf3f1d53cbc03c0e19))
+* **content:** add the legal notice and privacy policy ([275bda2](https://github.com/Bergert-Digital/pediment-website/commit/275bda2ed2c66786bd5bb10547d6abe66271ba79))
+
 ## [1.4.0](https://github.com/Bergert-Digital/pediment-website/compare/v1.3.0...v1.4.0) (2026-12-04)
 
 
