@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Badge",
+	"slug": "badge",
+	"blockTypes": [
+		"core/paragraph"
+	],
+	"styles": {
+		"color": {
+			"text": "var:preset|color|accent-hover",
+			"background": "var:preset|color|accent-tint"
+		},
+		"typography": {
+			"fontSize": "var:preset|font-size|xs",
+			"fontWeight": "500",
+			"lineHeight": "1"
+		},
+		"border": {
+			"radius": "var(--wp--custom--radius--pill)"
+		},
+		"css": "width:fit-content;padding:8px 12px"
+	}
+}

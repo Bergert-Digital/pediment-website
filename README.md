@@ -27,6 +27,20 @@ logo, a missing language tag, and the translation links of pages it creates.
 - **New environments should match a live page:** run `npm run adopt -- <page-key>` and commit
   the pattern file.
 
+## How the theme is built
+
+The homepage is design proposal v12 (`docs/design/2026-12-04-v12/`), built from core blocks.
+
+- `theme.json`: the brand. Indigo accent, navy ink, Inter for text and Sora for headings. The
+  fonts are in `assets/fonts/` and load from this server.
+- `styles/blocks/*.json`: the theme's named styles (band-hero, band-dark, principle, step-card,
+  chips, badge, pill-arrow, github, wordmark, …). Editors pick them in the block sidebar.
+- `blocks/visual/`: one theme block, `pediment-website/visual`, that draws the five homepage
+  illustrations and the large logo. It has no build step. Its labels are in `render.php`.
+- `style.css`: only what a named style cannot hold: the sticky header, the flipped split
+  sections on wide screens, and the scroll reveal (`assets/js/reveal.js`).
+- The logo is the site title with the `wordmark` style: a flat gable and the word in Sora.
+
 ## Deploying
 
 Release Please opens a release PR on every push to `main`; merging it tags the release and

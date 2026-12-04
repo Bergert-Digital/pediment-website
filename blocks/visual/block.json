@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pediment-website/visual",
+	"title": "Pediment visual",
+	"category": "design",
+	"icon": "format-image",
+	"description": "One of the illustrations of the Pediment homepage, drawn by the theme.",
+	"textdomain": "pediment-website",
+	"attributes": {
+		"visual": {
+			"type": "string",
+			"enum": [ "hero", "plugins", "editor", "ai", "layers", "logo" ],
+			"default": "hero"
+		}
+	},
+	"supports": { "html": false, "reusable": false },
+	"render": "file:./render.php",
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css"
+}

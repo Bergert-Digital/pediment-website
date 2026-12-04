@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Pill outline",
+	"slug": "pill-ghost",
+	"blockTypes": [
+		"core/button"
+	],
+	"styles": {
+		"color": {
+			"background": "var:preset|color|surface",
+			"text": "var:preset|color|foreground"
+		},
+		"border": {
+			"radius": "var(--wp--custom--radius--pill)",
+			"width": "1px",
+			"style": "solid",
+			"color": "var:preset|color|border"
+		},
+		"css": "&:hover{border-color:var(--wp--preset--color--border-strong);color:var(--wp--preset--color--foreground);background:var(--wp--preset--color--surface)}"
+	}
+}

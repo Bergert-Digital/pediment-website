@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Fine print",
+	"slug": "fine",
+	"blockTypes": [
+		"core/paragraph"
+	],
+	"styles": {
+		"color": {
+			"text": "var:preset|color|foreground-muted"
+		},
+		"typography": {
+			"fontSize": "var:preset|font-size|sm"
+		}
+	}
+}

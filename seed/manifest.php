@@ -23,10 +23,12 @@ return array(
 	'navs' => array(
 		'primary' => array(
 			'title' => 'Header Navigation',
+			// The homepage tells the whole story; the menu jumps to its sections.
 			'items' => array(
-				array( 'entry' => 'features' ),
-				array( 'entry' => 'about' ),
-				array( 'entry' => 'contact' ),
+				array( 'url' => '/#goal', 'label' => 'Why' ),
+				array( 'url' => '/#plugins', 'label' => 'What it does' ),
+				array( 'url' => '/#how', 'label' => 'How it works' ),
+				array( 'url' => 'https://github.com/Bergert-Digital/pediment/tree/main/docs', 'label' => 'Docs' ),
 			),
 		),
 	),

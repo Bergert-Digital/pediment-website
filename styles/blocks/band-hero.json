@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Band hero",
+	"slug": "band-hero",
+	"blockTypes": [
+		"core/group"
+	],
+	"styles": {
+		"color": {
+			"background": "var:preset|color|surface"
+		},
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|80",
+				"bottom": "var:preset|spacing|80"
+			}
+		},
+		"css": "background-image:radial-gradient(70% 60% at 85% 0%,var(--wp--preset--color--accent-tint) 0%,transparent 70%)"
+	}
+}
