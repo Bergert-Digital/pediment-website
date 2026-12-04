@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediment logo options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0A2540;
+  --body: #425466;
+  --muted: #5B6B7F;
+  --line: #E3E8EF;
+  --surface: #F6F9FC;
+  --grad: linear-gradient(115deg, #4F46E5 0%, #7C3AED 32%, #C056E0 58%, #FF7A59 84%, #FFB547 100%);
+  --mesh: radial-gradient(60% 55% at 18% 22%, rgba(99,102,241,.95) 0%, rgba(99,102,241,0) 70%),
+          radial-gradient(55% 50% at 88% 12%, rgba(255,122,89,.95) 0%, rgba(255,122,89,0) 70%),
+          radial-gradient(50% 45% at 78% 86%, rgba(255,181,71,.9) 0%, rgba(255,181,71,0) 70%),
+          linear-gradient(135deg, #5B4CF0 0%, #8B3FE0 50%, #F06A7A 100%);
+  --font: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--body); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+main { max-width: 1120px; margin: 0 auto; padding: 56px 16px 80px; }
+h1 { color: var(--ink); font-size: 32px; letter-spacing: -0.03em; margin: 0 0 8px; }
+.intro { margin: 0 0 40px; max-width: 46rem; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.opt { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.opt > header { padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.opt h2 { margin: 0; color: var(--ink); font-size: 20px; letter-spacing: -0.02em; }
+.opt h2 small { color: var(--muted); font-weight: 600; font-size: 14px; margin-left: 6px; }
+.opt > header p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--line); min-height: 84px; }
+.row:last-child { border-bottom: 0; }
+.row .k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.row .v { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.dark { background: var(--ink); }
+.dark .k { color: #C7D2E0; }
+.onGrad { background: var(--mesh); }
+.onGrad .k { color: #fff; }
+
+/* Option A: triangle + wordmark */
+.lockup { display: inline-flex; align-items: center; gap: 10px; font: 700 19px/1 var(--font); letter-spacing: -0.03em; color: var(--ink); }
+.lockup svg { width: 34px; height: 15px; }
+.lockup.white { color: #fff; }
+
+/* Option B: wordmark only. The dot of the i is a small pediment. */
+.wm { font: 700 21px/1 var(--font); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.wm .i { position: relative; display: inline-block; }
+.wm .i::before {
+  content: ""; position: absolute; left: 50%; top: -0.1em; width: 0.62em; height: 0.3em; transform: translateX(-50%);
+  background: var(--grad); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.wm.mono .i::before { background: currentColor; }
+.wm.white { color: #fff; }
+.wm.white .i::before { background: #fff; }
+.mono-ink { color: var(--ink); }
+.tile { display: grid; place-items: center; border-radius: 22%; }
+.px16 { image-rendering: pixelated; }
+.note { font-size: 13px; color: var(--muted); }
+.onGrad .note { color: #fff; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset=".55" stop-color="#C056E0"/><stop offset="1" stop-color="#FF7A59"/></linearGradient>
+    <symbol id="tri" viewBox="0 0 32 14"><path d="M2.5 12.2 L16 2 L29.5 12.2 Z" fill="url(#g)" stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+    <symbol id="triMono" viewBox="0 0 32 14"><path d="M2.5 12.2 L16 2 L29.5 12.2 Z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+    <symbol id="fav" viewBox="0 0 32 32"><path d="M2.5 23 L16 9.5 L29.5 23 Z" fill="url(#g)" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="favMono" viewBox="0 0 32 32"><path d="M2.5 23 L16 9.5 L29.5 23 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="favP" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="url(#g)"/><path d="M11 25V8h6.2a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="favPMono" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M11 25V8h6.2a5.3 5.3 0 0 1 0 10.6H11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<main>
+  <h1>Pediment logo options</h1>
+  <p class="intro">Two directions that replace the triangle-over-bar mark. Option A is used on the v6 home page. Each row shows the same option at a different size or on a different background.</p>
+
+  <div class="grid">
+    <section class="opt" aria-labelledby="a">
+      <header>
+        <h2 id="a">A <small>Triangle + wordmark</small></h2>
+        <p>A plain pediment: a wide, low triangle with round corners, about 2.6 times as wide as it is high. It has no bar and no second shape, so it does not read as a play or eject button.</p>
+      </header>
+      <div class="row"><span class="k">Header size</span><span class="v"><span class="lockup"><svg aria-hidden="true"><use href="#tri"/></svg>Pediment</span></span></div>
+      <div class="row"><span class="k">32 px</span><span class="v"><svg width="32" height="32" aria-hidden="true"><use href="#fav"/></svg><svg width="32" height="32" class="mono-ink" aria-hidden="true"><use href="#favMono"/></svg></span></div>
+      <div class="row"><span class="k">16 px (favicon)</span><span class="v"><svg width="16" height="16" aria-hidden="true"><use href="#fav"/></svg><svg width="16" height="16" class="mono-ink" aria-hidden="true"><use href="#favMono"/></svg><span class="note">Real size</span></span></div>
+      <div class="row"><span class="k">One colour</span><span class="v"><span class="lockup mono-ink"><svg aria-hidden="true"><use href="#triMono"/></svg>Pediment</span></span></div>
+      <div class="row dark"><span class="k">One colour, reversed</span><span class="v"><span class="lockup white"><svg aria-hidden="true" style="color:#fff"><use href="#triMono"/></svg>Pediment</span></span></div>
+      <div class="row onGrad"><span class="k">On the gradient</span><span class="v"><span class="lockup white"><svg aria-hidden="true" style="color:#fff"><use href="#triMono"/></svg>Pediment</span></span></div>
+    </section>
+
+    <section class="opt" aria-labelledby="b">
+      <header>
+        <h2 id="b">B <small>Wordmark only</small></h2>
+        <p>No separate mark. The word is set in Inter 700 with slightly tighter spacing, and the dot of the "i" is a small pediment triangle. The favicon uses a "P" on a gradient tile.</p>
+      </header>
+      <div class="row"><span class="k">Header size</span><span class="v"><span class="wm" aria-label="Pediment">Ped<span class="i">ı</span>ment</span></span></div>
+      <div class="row"><span class="k">32 px</span><span class="v"><svg width="32" height="32" aria-hidden="true"><use href="#favP"/></svg><svg width="32" height="32" class="mono-ink" aria-hidden="true"><use href="#favPMono"/></svg></span></div>
+      <div class="row"><span class="k">16 px (favicon)</span><span class="v"><svg width="16" height="16" aria-hidden="true"><use href="#favP"/></svg><svg width="16" height="16" class="mono-ink" aria-hidden="true"><use href="#favPMono"/></svg><span class="note">Real size</span></span></div>
+      <div class="row"><span class="k">One colour</span><span class="v"><span class="wm mono" aria-label="Pediment">Ped<span class="i">ı</span>ment</span></span></div>
+      <div class="row dark"><span class="k">One colour, reversed</span><span class="v"><span class="wm white" aria-label="Pediment">Ped<span class="i">ı</span>ment</span></span></div>
+      <div class="row onGrad"><span class="k">On the gradient</span><span class="v"><span class="wm white" aria-label="Pediment">Ped<span class="i">ı</span>ment</span></span></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

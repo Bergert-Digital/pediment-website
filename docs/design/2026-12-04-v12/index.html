@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v12 · Pediment: one plugin as the base for every WordPress client site</title>
+<meta name="description" content="Pediment is an open-source WordPress plugin for agencies. It replaces the usual stack of plugins, gives clients ready-made blocks in the normal editor, and lets AI build pages with the same blocks.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7.5' fill='%234F46E5'/%3E%3Cpath d='M6.5 20.5 L16 12.5 L25.5 20.5 Z' fill='%23fff' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  // Arm the scroll reveals before first paint. Without JS, or with reduced motion,
+  // everything is simply visible.
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-anim');
+  }
+</script>
+<style>
+:root {
+  --white: #FFFFFF;
+  --surface: #F6F8FB;
+  --tint: #EEF0FF;
+  --line: #E3E8EF;
+  --ink: #0A2540;
+  --body: #425466;
+  --muted: #5B6B7F;
+  --indigo: #4F46E5;
+  --indigo-deep: #3730A3;
+  --indigo-soft: #A5B4FC;
+  --ok: #047857;
+  --no: #B42318;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Sora', var(--font-sans);
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(10,37,64,.05), 0 10px 28px -10px rgba(10,37,64,.18);
+  --gutter: 16px;
+  --maxw: 1120px;
+}
+@media (min-width: 600px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--white); }
+.page {
+  background: var(--white); color: var(--body);
+  font: 400 17px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+svg { display: block; }
+a { color: var(--indigo); text-decoration: none; }
+a:hover { color: var(--indigo-deep); }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--font-head); color: var(--ink); margin: 0; letter-spacing: -0.025em; line-height: 1.12; font-weight: 700; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.container { width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Logo: flat gable + word (proposal B) */
+.logo { display: inline-flex; align-items: center; gap: .34em; font: 700 22px/1 var(--font-head); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.logo:hover { color: var(--ink); }
+.logo svg { height: .7em; width: auto; color: var(--indigo); }
+
+/* Header */
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.site-header .container { display: flex; align-items: center; gap: 28px; height: 64px; }
+.nav { display: none; gap: 26px; margin-left: 12px; }
+.nav a { color: var(--body); font-size: 15px; font-weight: 500; }
+.nav a:hover { color: var(--ink); }
+.header-cta { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.gh { display: none; align-items: center; gap: 8px; color: var(--body); font-size: 15px; font-weight: 500; }
+.gh svg { width: 18px; height: 18px; fill: currentColor; }
+@media (min-width: 860px) { .nav { display: flex; } .gh { display: inline-flex; } }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--font-sans); padding: 13px 18px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--indigo); color: #fff; }
+.btn-primary:hover { background: var(--indigo-deep); color: #fff; }
+.btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: #CBD5E1; color: var(--ink); }
+.btn-ghost .ghmark { fill: currentColor; stroke: none; }
+.btn-sm { padding: 10px 15px; font-size: 14px; }
+
+.eyebrow { font: 600 13px/1 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--indigo); margin-bottom: 16px; }
+.section { padding: 72px 0; }
+@media (min-width: 860px) { .section { padding: 104px 0; } }
+.section-head { max-width: 720px; margin-bottom: 44px; }
+.section-head h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); }
+.section-head p { margin-top: 16px; font-size: 18px; }
+.how { border-top: 1px solid var(--line); }
+
+/* 1. Hero */
+.hero { padding: 56px 0 72px; background: radial-gradient(70% 60% at 85% 0%, #EEF0FF 0%, rgba(238,240,255,0) 70%); }
+.hero .container { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 980px) { .hero { padding: 88px 0 104px; } .hero .container { grid-template-columns: 1.05fr .95fr; gap: 64px; } }
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--font-sans); color: var(--indigo-deep); background: var(--tint); border-radius: 999px; padding: 8px 12px; margin-bottom: 22px; }
+.hero h1 { font-size: clamp(2.1rem, 5.2vw, 3.5rem); }
+.hero .lead { margin-top: 22px; font-size: 19px; max-width: 34em; }
+.hero .actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .reqs { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+/* Hero diagram: one plugin, three client sites */
+.diagram { max-width: 560px; width: 100%; margin: 0 auto; }
+.d-plugin { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.d-plugin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
+.d-plugin-head .logo { font-size: 16px; }
+.d-tag { font: 500 12px/1 var(--font-sans); color: var(--indigo-deep); background: var(--tint); padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+.d-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 420px) { .d-chips { grid-template-columns: repeat(3, 1fr); } }
+.d-chip { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 9px; padding: 9px 10px; font: 500 13px/1.2 var(--font-sans); color: var(--ink); }
+.d-chip .icon { width: 17px; height: 17px; color: var(--indigo); }
+.d-lines { width: 100%; height: 52px; }
+.d-lines path { fill: none; stroke: var(--indigo-soft); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 5 6; }
+@media (prefers-reduced-motion: no-preference) { .d-lines path { animation: flow 1.2s linear infinite; } }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.d-sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.d-site { background: #fff; border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow); overflow: hidden; }
+.d-bar { display: flex; gap: 4px; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.d-bar i { width: 5px; height: 5px; border-radius: 50%; background: #CBD5E1; }
+.d-body { padding: 9px; }
+.d-nav { display: flex; align-items: center; gap: 5px; margin-bottom: 9px; }
+.d-nav b { width: 11px; height: 11px; border-radius: 4px; background: var(--brand); }
+.d-nav span { height: 3px; width: 12px; border-radius: 2px; background: #D5DCE6; }
+.d-nav span:first-of-type { margin-left: auto; }
+.d-block { border-radius: 7px; background: color-mix(in srgb, var(--brand) 12%, #fff); padding: 10px 9px 11px; }
+.d-block u { display: block; height: 5px; border-radius: 3px; background: var(--brand); width: 78%; }
+.d-block u + u { width: 52%; margin-top: 5px; opacity: .55; }
+.d-block em { display: block; width: 30px; height: 10px; border-radius: 999px; background: var(--brand); margin-top: 10px; }
+.d-cap { padding: 8px 9px 10px; font: 600 12px/1.2 var(--font-sans); color: var(--ink); border-top: 1px solid var(--line); }
+.d-note { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
+.d-note strong { color: var(--ink); font-weight: 600; }
+
+/* 2. Goal */
+.goal { background: var(--ink); color: #C3CFDD; }
+.goal .eyebrow { color: var(--indigo-soft); }
+.goal h2 { color: #fff; font-size: clamp(1.9rem, 4.4vw, 3rem); max-width: 17em; }
+.goal .intro { margin-top: 22px; font-size: 19px; max-width: 40em; }
+.principles { margin-top: 52px; display: grid; gap: 16px; }
+@media (min-width: 700px) { .principles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .principles { grid-template-columns: repeat(4, 1fr); } }
+.principle a { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font: 600 14px/1 var(--font-sans); color: var(--indigo-soft); }
+.principle a:hover { color: #fff; }
+.principle a .icon { width: 14px; height: 14px; margin: 0; color: inherit; }
+.principle { display: flex; flex-direction: column; }
+.principle p { flex: 1; }
+.principle { border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); padding: 24px 22px 26px; background: rgba(255,255,255,.04); }
+.principle .icon { color: var(--indigo-soft); margin-bottom: 18px; width: 24px; height: 24px; }
+.principle h3 { color: #fff; font-size: 18px; line-height: 1.25; margin-bottom: 10px; }
+.principle p { font-size: 15.5px; line-height: 1.55; }
+
+/* 3. Steps */
+.steps { display: grid; gap: 16px; counter-reset: step; }
+@media (min-width: 860px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+.step { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px 28px; }
+.step-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.step-num { counter-increment: step; width: 30px; height: 30px; border-radius: 50%; background: var(--indigo); color: #fff; font: 600 14px/30px var(--font-sans); text-align: center; flex: none; }
+.step-num::before { content: counter(step); }
+.step-top .icon { color: var(--indigo); margin-left: auto; }
+.step h3 { font-size: 21px; }
+.step p { margin-top: 10px; font-size: 16px; }
+.step p + p { color: var(--muted); font-size: 15px; }
+
+/* 4. Split sections: text + one visual */
+.split { padding: 64px 0; }
+@media (min-width: 860px) { .split { padding: 96px 0; } }
+.split.alt { background: var(--surface); }
+.split .container { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 940px) {
+  .split .container { grid-template-columns: 1fr 1fr; gap: 72px; }
+  .split.flip .split-text { order: 2; }
+}
+.split-text h2 { font-size: clamp(1.7rem, 3.4vw, 2.35rem); }
+.split-text p { margin-top: 16px; max-width: 33em; }
+.split-text p.fine { font-size: 15px; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.tags li { font: 500 13.5px/1 var(--font-sans); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; }
+.visual { width: 100%; max-width: 520px; margin: 0 auto; }
+.v-cap { font: 600 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+/* Visual A: many plugins -> one plugin */
+.v-plugins { display: grid; grid-template-columns: 1fr 28px 1fr; gap: 10px; align-items: center; }
+.v-col { display: grid; gap: 8px; }
+.v-old { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1.5px dashed #C3CCD9; border-radius: 10px; font: 500 13.5px/1 var(--font-sans); color: var(--muted); background: transparent; }
+.v-old .icon { width: 17px; height: 17px; }
+.v-one { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px; display: grid; gap: 0; }
+.v-one div { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 10px; font: 600 13.5px/1 var(--font-sans); color: var(--ink); }
+.v-one div + div { margin-top: 8px; }
+.v-one .icon { width: 17px; height: 17px; color: var(--indigo); }
+.v-plugins > .icon { color: var(--indigo); width: 24px; height: 24px; justify-self: center; grid-area: 2 / 2; }
+.v-plugins > .v-col { grid-area: 2 / 1; }
+.v-plugins > .v-one { grid-area: 2 / 3; }
+.v-plugins .v-cap { margin: 0; }
+.v-plugins .v-cap:nth-child(1) { grid-area: 1 / 1; }
+.v-plugins .v-cap:nth-child(2) { grid-area: 1 / 3; }
+.v-plugins .v-cap .logo { font-size: 15px; text-transform: none; letter-spacing: -0.02em; }
+
+/* Visual B: the editor with named looks */
+.v-editor { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.v-editor .d-bar { padding: 10px 12px; }
+.v-editor .d-bar i { width: 7px; height: 7px; }
+.v-ed-body { display: grid; grid-template-columns: 1fr 132px; }
+.v-canvas { padding: 18px 16px; background: var(--surface); display: grid; gap: 10px; align-content: start; }
+.v-line { height: 8px; border-radius: 4px; background: #C9D2DE; width: 62%; }
+.v-line.short { width: 40%; height: 6px; background: #DCE2EA; }
+.v-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+.v-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 10px 14px; display: grid; gap: 7px; }
+.v-card.sel { outline: 2px solid var(--indigo); outline-offset: 1px; }
+.v-card b { width: 22px; height: 22px; border-radius: 7px; background: var(--tint); display: block; }
+.v-card .v-line { width: 80%; height: 6px; }
+.v-card .v-line.short { width: 55%; height: 5px; }
+.v-side { border-left: 1px solid var(--line); padding: 14px 12px 16px; }
+.v-side .v-cap { font-size: 11px; }
+.v-side ul { display: grid; gap: 6px; }
+.v-side li { font: 500 13px/1 var(--font-sans); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+.v-side li.on { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.v-swatches { display: flex; gap: 6px; margin-top: 4px; }
+.v-swatches i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
+.v-side .v-cap + ul + .v-cap { margin-top: 16px; }
+
+/* Visual C: the AI writes, the server checks */
+.v-ai { display: grid; gap: 12px; }
+.v-flow { display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 12px; }
+.v-flow.bad { box-shadow: none; background: transparent; border-style: dashed; border-color: #C3CCD9; }
+.v-node { display: grid; justify-items: center; gap: 8px; text-align: center; font: 600 13px/1.25 var(--font-sans); color: var(--ink); }
+.v-node span { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--tint); color: var(--indigo); }
+.v-node.ok span { background: #DCF5EA; color: var(--ok); }
+.v-node.no span { background: #FDE7E4; color: var(--no); }
+.v-flow > .icon { width: 18px; height: 18px; color: #9AA7B8; justify-self: center; }
+.v-flow.bad .v-node { color: var(--body); font-weight: 500; }
+
+/* Visual D: plugin below, client theme on top */
+.v-layers { display: grid; gap: 10px; }
+.v-layer { border-radius: var(--radius); padding: 16px 16px 18px; }
+.v-layer h4 { margin: 0 0 4px; font: 700 15px/1.2 var(--font-head); letter-spacing: -0.015em; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.v-layer p { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 0; }
+.v-theme { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.v-theme h4 b { width: 14px; height: 14px; border-radius: 5px; background: #0F766E; }
+.v-theme .tags { margin-top: 12px; }
+.v-theme .tags li { background: var(--surface); border-color: transparent; padding: 7px 10px; font-size: 13px; }
+.v-theme .tags li.opt { background: transparent; border: 1.5px dashed #C3CCD9; color: var(--muted); }
+.v-base { background: var(--tint); }
+.v-base h4 .logo { font-size: 15px; }
+.v-base h4 .icon { width: 16px; height: 16px; color: var(--indigo-deep); margin-left: auto; }
+
+/* 7. Start */
+.start { text-align: center; }
+.start .logo { font-size: 30px; margin-bottom: 26px; }
+.start h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); max-width: 16em; margin: 0 auto; }
+.start p { margin: 18px auto 0; max-width: 34em; font-size: 18px; }
+.start .actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.start .reqs { font-size: 14px; color: var(--muted); margin-top: 20px; }
+
+.site-footer { border-top: 1px solid var(--line); padding: 32px 0 40px; font-size: 14px; color: var(--muted); }
+.site-footer .container { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
+.site-footer .logo { font-size: 18px; }
+.site-footer nav { display: flex; gap: 22px; }
+.site-footer nav a { color: var(--body); }
+
+/* Scroll reveal: opacity and transform only, so nothing moves the layout. */
+.js-anim .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; transition-delay: var(--d, 0s); }
+.js-anim .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 40 20"><path d="M3.5 16.5 L20 4.5 L36.5 16.5 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-design" viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/></symbol>
+    <symbol id="i-form" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M7.5 9h9M7.5 13h5"/></symbol>
+    <symbol id="i-seo" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><path d="M11 4l1.8 4.7L17.5 10.5l-4.7 1.8L11 17l-1.8-4.7L4.5 10.5l4.7-1.8zM18.5 15v4M16.5 17h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.5 2.8v5.4c0 4.6-3.2 7.6-7.5 8.8-4.3-1.2-7.5-4.2-7.5-8.8V6.3z"/></symbol>
+    <symbol id="i-ci" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="8" r="2.5"/><path d="M6.5 8.5v7M17.5 10.5c0 4-5 3.5-8.6 5.8"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4.5 9H14a5 5 0 0 1 0 10H9M4.5 9l4-4M4.5 9l4 4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L4 20z"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9.5 9v11"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M11.5 6.3H20M4 12l1.5 1.5L8 11M11.5 12.3H20M4 18l1.5 1.5L8 17M11.5 18.3H20"/></symbol>
+    <symbol id="i-small" viewBox="0 0 24 24"><path d="M12 3.5l8 4.5-8 4.5-8-4.5zM4 12.5l8 4.5 8-4.5"/></symbol>
+    <symbol id="i-wp" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M7.5 13h6M7.5 16h3.5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+    <symbol id="i-slider" viewBox="0 0 24 24"><rect x="6.5" y="5" width="11" height="14" rx="2"/><path d="M2.5 8.5v7M21.5 8.5v7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="#top" aria-label="Pediment home"><svg viewBox="0 0 40 20" aria-hidden="true"><use href="#mark"/></svg>Pediment</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#goal">Why</a>
+      <a href="#plugins">What it does</a>
+      <a href="#how">How it works</a>
+      <a href="#">Docs</a>
+    </nav>
+    <div class="header-cta">
+      <a class="gh" href="https://github.com/Bergert-Digital/Pediment"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn btn-primary btn-sm" href="#start">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1. What it is -->
+<section class="hero">
+  <div class="container">
+    <div>
+      <p class="pill">Open source · for WordPress agencies</p>
+      <h1>One plugin as the base for every WordPress client site.</h1>
+      <p class="lead">Pediment is an open-source plugin for agencies. It replaces the usual stack of plugins. Your clients get ready-made blocks in the normal WordPress editor, and your AI builds pages with the same blocks.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#start">Get started <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#goal">Why Pediment</a>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="One Pediment plugin is shared by three client sites. Each site has its own brand.">
+      <div class="d-plugin">
+        <div class="d-plugin-head">
+          <span class="logo"><svg viewBox="0 0 40 20"><use href="#mark"/></svg>Pediment plugin</span>
+          <span class="d-tag">Shared by every site</span>
+        </div>
+        <div class="d-chips">
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-blocks"/></svg>Blocks</span>
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-design"/></svg>Design</span>
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-form"/></svg>Forms</span>
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-seo"/></svg>SEO</span>
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-slider"/></svg>Slider</span>
+          <span class="d-chip"><svg class="icon" viewBox="0 0 24 24"><use href="#i-ai"/></svg>AI tools</span>
+        </div>
+      </div>
+      <svg class="d-lines" viewBox="0 0 300 52" preserveAspectRatio="none">
+        <path d="M150 0 C150 30 50 22 50 52"/><path d="M150 0 V52"/><path d="M150 0 C150 30 250 22 250 52"/>
+      </svg>
+      <div class="d-sites">
+        <div class="d-site" style="--brand:#0F766E"><div class="d-bar"><i></i><i></i><i></i></div><div class="d-body"><div class="d-nav"><b></b><span></span><span></span></div><div class="d-block"><u></u><u></u><em></em></div></div><div class="d-cap">Dentist</div></div>
+        <div class="d-site" style="--brand:#C2410C"><div class="d-bar"><i></i><i></i><i></i></div><div class="d-body"><div class="d-nav"><b></b><span></span><span></span></div><div class="d-block"><u></u><u></u><em></em></div></div><div class="d-cap">Bakery</div></div>
+        <div class="d-site" style="--brand:#BE185D"><div class="d-bar"><i></i><i></i><i></i></div><div class="d-body"><div class="d-nav"><b></b><span></span><span></span></div><div class="d-block"><u></u><u></u><em></em></div></div><div class="d-cap">Law firm</div></div>
+      </div>
+      <p class="d-note"><strong>Each client site:</strong> its own brand, the same base</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Why Pediment: the four goals -->
+<section class="section goal" id="goal">
+  <div class="container">
+    <p class="eyebrow">Why Pediment</p>
+    <h2>What Pediment is built to do.</h2>
+    <p class="intro">Pediment started in an agency that builds WordPress sites for clients. These four goals are the reasons it exists.</p>
+    <div class="principles">
+      <article class="principle reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wp"/></svg>
+        <h3>Stay on WordPress.</h3>
+        <p>WordPress is established, and your clients know it. Pediment builds on the normal block editor and replaces nothing in it.</p>
+        <a href="#editing">Editing for clients <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="principle reveal" style="--d:.08s">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-small"/></svg>
+        <h3>Never start from scratch.</h3>
+        <p>Every client site starts from the same base. A new site needs only its brand and its content.</p>
+        <a href="#theme">The client theme <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="principle reveal" style="--d:.16s">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ai"/></svg>
+        <h3>Guide the AI.</h3>
+        <p>Your AI agent builds pages with the same ready-made blocks as your clients. The server checks everything it writes.</p>
+        <a href="#ai">AI with guardrails <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="principle reveal" style="--d:.24s">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg>
+        <h3>Fewer plugins, faster pages.</h3>
+        <p>One plugin does the work of many, and there is no page builder. Less code loads on every page.</p>
+        <a href="#plugins">One plugin <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. One plugin instead of many -->
+<section class="split" id="plugins">
+  <div class="container">
+    <div class="split-text">
+      <p class="eyebrow">Fewer plugins</p>
+      <h2>One plugin instead of many.</h2>
+      <p>A client site often collects one plugin for forms, one for SEO, one for the slider, one for the menu, and a page builder on top. Each one brings its own scripts and styles.</p>
+      <p>Pediment brings these parts in one plugin, and pages use core WordPress blocks. A block's script loads only on a page that uses the block. The default font comes from your own server.</p>
+      <ul class="tags" aria-label="In the plugin">
+        <li>Forms</li><li>SEO and share tags</li><li>Slider</li><li>Mega menu</li><li>Icons</li><li>Social links</li><li>Blog index</li><li>Legal links</li><li>Design system</li>
+      </ul>
+    </div>
+    <div class="visual v-plugins reveal" role="img" aria-label="Five separate plugins become one Pediment plugin.">
+      <p class="v-cap">Before</p>
+      <p class="v-cap"><span class="logo"><svg viewBox="0 0 40 20"><use href="#mark"/></svg>Pediment</span></p>
+      <div class="v-col">
+        <div class="v-old"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-form"/></svg>Form plugin</div>
+        <div class="v-old"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seo"/></svg>SEO plugin</div>
+        <div class="v-old"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slider"/></svg>Slider plugin</div>
+        <div class="v-old"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>Menu plugin</div>
+        <div class="v-old"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-layout"/></svg>Page builder</div>
+      </div>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+      <div class="v-one">
+        <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-form"/></svg>Forms</div>
+        <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seo"/></svg>SEO</div>
+        <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-slider"/></svg>Slider</div>
+        <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>Mega menu</div>
+        <div><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-blocks"/></svg>Core blocks</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Editing for clients -->
+<section class="split alt flip" id="editing">
+  <div class="container">
+    <div class="split-text">
+      <p class="eyebrow">For your clients</p>
+      <h2>The WordPress editor, with ready-made blocks.</h2>
+      <p>Your clients edit in the normal WordPress block editor. They do not learn a page builder.</p>
+      <p>Each block has ready-made looks with clear names, such as card, steps or quote. The editor offers only the site's own colours and font sizes, so every page stays in the design.</p>
+      <p class="fine">Header, footer and menu are edited in the same place.</p>
+    </div>
+    <div class="visual v-editor reveal" role="img" aria-label="The block editor. A section is selected, and the sidebar offers looks by name and the site's colours.">
+      <div class="d-bar"><i></i><i></i><i></i></div>
+      <div class="v-ed-body">
+        <div class="v-canvas">
+          <div class="v-line"></div><div class="v-line short"></div>
+          <div class="v-cards">
+            <div class="v-card sel"><b></b><div class="v-line"></div><div class="v-line short"></div></div>
+            <div class="v-card"><b></b><div class="v-line"></div><div class="v-line short"></div></div>
+          </div>
+        </div>
+        <div class="v-side">
+          <p class="v-cap">Styles</p>
+          <ul><li class="on">Card</li><li>Steps</li><li>Quote card</li><li>Panel</li></ul>
+          <p class="v-cap">Colours</p>
+          <div class="v-swatches"><i style="--c:#4F46E5"></i><i style="--c:#0A2540"></i><i style="--c:#EEF0FF"></i><i style="--c:#E3E8EF"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. AI with guardrails -->
+<section class="split" id="ai">
+  <div class="container">
+    <div class="split-text">
+      <p class="eyebrow">For your AI</p>
+      <h2>Your AI builds with the same blocks.</h2>
+      <p>An AI agent such as Claude Code or Codex first reads what the site has: its blocks, its styles, its colours and its rules. Then it builds the new page from these parts.</p>
+      <p>The server checks every page the AI writes. A page with raw colour values, custom HTML or a block that the site does not allow is refused, and the AI gets the reasons. So the AI does not invent a new design on each new page.</p>
+      <p class="fine">A new page starts as a draft. Every change keeps a revision, and a rollback restores it.</p>
+    </div>
+    <div class="visual v-ai reveal" role="img" aria-label="The server checks what the AI writes. A page built from the site's blocks is saved as a draft. A page with invented design is refused.">
+      <div class="v-flow">
+        <div class="v-node"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ai"/></svg></span>AI uses the site's blocks</div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="v-node"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>Server check</div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="v-node ok"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>Saved as a draft</div>
+      </div>
+      <div class="v-flow bad">
+        <div class="v-node"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ai"/></svg></span>AI invents its own design</div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="v-node"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>Server check</div>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="v-node no"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></span>Refused, with reasons</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. The client theme -->
+<section class="split alt flip" id="theme">
+  <div class="container">
+    <div class="split-text">
+      <p class="eyebrow">For the next client</p>
+      <h2>A new client is a new theme, not a new project.</h2>
+      <p>Everything that belongs to one client lives in a small theme: the colours, the fonts and the pages. When a client needs more, the theme adds its own styles, templates or blocks.</p>
+      <p>You never edit the plugin. So one plugin update reaches every client site, and you make a fix only once.</p>
+    </div>
+    <div class="visual v-layers reveal" role="img" aria-label="The client theme sits on top of the Pediment plugin. The theme holds colours, fonts and pages, and optionally its own styles, templates and blocks.">
+      <div class="v-layer v-theme">
+        <h4><b></b>Client theme</h4>
+        <p>Only what is different for this client</p>
+        <ul class="tags"><li>Colours</li><li>Fonts</li><li>Pages</li><li class="opt">Own styles</li><li class="opt">Own templates</li><li class="opt">Own blocks</li></ul>
+      </div>
+      <div class="v-layer v-base">
+        <h4><span class="logo"><svg viewBox="0 0 40 20"><use href="#mark"/></svg>Pediment plugin</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></h4>
+        <p>The same on every site. Never edited for a client.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. How a site is made -->
+<section class="section how" id="how">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>A client site in three steps.</h2>
+      <p>Pediment comes with a kit for Claude Code. It takes you from the first question to the launch.</p>
+    </div>
+    <div class="steps">
+      <article class="step reveal">
+        <div class="step-top"><span class="step-num" aria-hidden="true"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg></div>
+        <h3>Start</h3>
+        <p>Run one command. It asks for the business, the pages, the languages, the accent colour and the logo. Then it creates the theme and a local WordPress site.</p>
+        <p>For an existing site, give it the address. It reads the brand and the page list from there.</p>
+      </article>
+      <article class="step reveal" style="--d:.08s">
+        <div class="step-top"><span class="step-num" aria-hidden="true"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-layout"/></svg></div>
+        <h3>Build</h3>
+        <p>Build the pages in the block editor, or let your AI agent build them.</p>
+        <p>To move an existing site, the kit rebuilds each page as native blocks. A separate check compares it with the original until they match.</p>
+      </article>
+      <article class="step reveal" style="--d:.16s">
+        <div class="step-top"><span class="step-num" aria-hidden="true"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg></div>
+        <h3>Launch</h3>
+        <p>A checklist goes through legal pages, consent, forms, SEO and handover, for German and EU law. Then you ship the theme as one zip file.</p>
+        <p>The checklist is a reminder, not legal advice.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Start -->
+<section class="section start" id="start">
+  <div class="container">
+    <span class="logo"><svg viewBox="0 0 40 20" aria-hidden="true"><use href="#mark"/></svg>Pediment</span>
+    <h2>Start your next client site on Pediment.</h2>
+    <p>Pediment is open source under GPL-2.0-or-later. The guide takes you from the install to a local site.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#">Read the guide <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/Bergert-Digital/Pediment"><svg class="ghmark" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a>
+    </div>
+    <p class="reqs">WordPress 6.9 or later · PHP 8.1 or later · Docker, Node 20 or later, and git for the kit</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <a class="logo" href="#top" aria-label="Pediment home"><svg viewBox="0 0 40 20" aria-hidden="true"><use href="#mark"/></svg>Pediment</a>
+    <p>Open source under GPL-2.0-or-later.</p>
+    <nav aria-label="Footer"><a href="#">Docs</a><a href="https://github.com/Bergert-Digital/Pediment">GitHub</a><a href="#">Legal notice</a><a href="#">Privacy</a></nav>
+  </div>
+</footer>
+
+</div>
+<script>
+(function () {
+  if (!document.documentElement.classList.contains('js-anim')) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

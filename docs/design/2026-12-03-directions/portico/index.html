@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediment: one foundation for every client site</title>
+<meta name="description" content="Pediment is a WordPress framework for agency client sites. One plugin carries the load; each client keeps a small theme with only their brand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Palette */
+  --stone: #F5F1EA;        /* page background */
+  --stone-deep: #ECE6DB;   /* panels, stylobate fill */
+  --marble: #FBF9F5;       /* column fill, cards */
+  --ink: #1C2227;          /* headlines, body text */
+  --ink-soft: #4F565C;     /* secondary text */
+  --ink-mute: #66696B;     /* captions, labels */
+  --rule: #D3CABB;         /* thin rules */
+  --terracotta: #9C4A2C;   /* the one accent: links, buttons, the pediment */
+  --terracotta-deep: #7F3B22; /* hover */
+  --client-teal: #2F5F5C;  /* other client brands, illustration only */
+  --client-ochre: #B08433; /* other client brands, illustration only */
+
+  /* Type */
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Layout */
+  --max: 1200px;
+  --gutter: 40px;
+  --radius: 2px;
+}
+@media (max-width: 767px) { :root { --gutter: 16px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--stone);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: var(--terracotta); text-underline-offset: 3px; }
+a:hover { color: var(--terracotta-deep); }
+:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; border-radius: 1px; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; }
+h2 { font-size: clamp(34px, 4.2vw, 56px); line-height: 1.08; }
+h3 { font-size: 26px; line-height: 1.2; }
+h1 em, h2 em { font-style: italic; color: var(--terracotta); }
+p { margin: 0; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px;
+  font: 500 16px/1 var(--font-sans); text-decoration: none;
+  border-radius: var(--radius); border: 1px solid transparent;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn-primary { background: var(--terracotta); color: var(--marble); }
+.btn-primary:hover { background: var(--terracotta-deep); color: var(--marble); }
+.btn-secondary { color: var(--ink); border-color: var(--ink); }
+.btn-secondary:hover { background: var(--ink); color: var(--marble); }
+.btn .arrow { transition: transform .2s ease; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* ---------- Header ---------- */
+.site-header { position: relative; z-index: 10; border-bottom: 1px solid var(--rule); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.brand svg { width: 30px; height: 30px; }
+.brand span { font-family: var(--font-serif); font-size: 27px; letter-spacing: 0.01em; line-height: 1; }
+.nav { display: flex; align-items: center; gap: 36px; }
+.nav ul { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
+.nav a:not(.btn) { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; }
+.nav a:not(.btn):hover { color: var(--terracotta); }
+.nav .btn { min-height: 42px; padding: 0 20px; font-size: 15px; }
+.menu-toggle { display: none; }
+
+@media (max-width: 860px) {
+  .menu-toggle {
+    display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px;
+    background: transparent; border: 1px solid var(--ink); border-radius: var(--radius);
+    font: 500 15px/1 var(--font-sans); color: var(--ink); cursor: pointer;
+    min-width: 76px; justify-content: center;
+  }
+  .nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    background: var(--marble); border-bottom: 1px solid var(--rule);
+    padding: 8px var(--gutter) 20px;
+    visibility: hidden; opacity: 0; transform: translateY(-4px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .nav.open { visibility: visible; opacity: 1; transform: none; }
+  .nav ul { flex-direction: column; gap: 0; }
+  .nav ul a { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 17px; }
+  .nav .btn { margin-top: 16px; min-height: 48px; }
+}
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 96px; }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; align-items: center; }
+.hero h1 { margin: 24px 0 28px; }
+.hero .lede { font-size: 20px; line-height: 1.55; color: var(--ink-soft); max-width: 31em; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+.hero .facts { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--ink-mute); }
+.hero .facts span { display: inline-flex; align-items: center; gap: 8px; }
+.hero .facts span::before { content: ""; width: 6px; height: 6px; background: var(--terracotta); transform: rotate(45deg); }
+
+.hero-art { margin: 0; }
+.hero-art .stage { aspect-ratio: 560 / 500; width: 100%; }
+.hero-art svg { width: 100%; height: 100%; overflow: visible; }
+.hero-art figcaption {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule);
+  font-size: 14px; color: var(--ink-mute); display: flex; justify-content: space-between; gap: 16px;
+}
+.hero-art figcaption b { font-weight: 500; color: var(--ink); }
+
+/* Animation: final state is the default style; keyframes run "from" it. */
+.t-step { stroke-dasharray: 1; animation: draw .8s cubic-bezier(.4,0,.2,1) both; }
+.t-step.s1 { animation-delay: 0s; }
+.t-step.s2 { animation-delay: .12s; }
+.t-step.s3 { animation-delay: .24s; }
+@keyframes draw {
+  0%   { stroke-dashoffset: 1; fill-opacity: 0; }
+  65%  { stroke-dashoffset: 0; fill-opacity: 0; }
+  100% { stroke-dashoffset: 0; fill-opacity: 1; }
+}
+.t-col { animation: rise .75s cubic-bezier(.22,.75,.28,1) both; }
+.t-col.c1 { animation-delay: .7s; }
+.t-col.c2 { animation-delay: .95s; }
+.t-col.c3 { animation-delay: 1.2s; }
+.t-col.c4 { animation-delay: 1.45s; }
+@keyframes rise {
+  from { clip-path: inset(100% -12px 0 -12px); }
+  to   { clip-path: inset(-20px -12px 0 -12px); }
+}
+.t-label { animation: fade .5s ease-out both; }
+.t-label.c1 { animation-delay: 1.25s; }
+.t-label.c2 { animation-delay: 1.5s; }
+.t-label.c3 { animation-delay: 1.75s; }
+.t-label.c4 { animation-delay: 2.0s; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.t-roof { animation: settle 1.05s both; animation-delay: 2.2s; }
+@keyframes settle {
+  0%   { transform: translateY(-56px); opacity: 0; animation-timing-function: cubic-bezier(.55,0,.8,.4); }
+  35%  { opacity: 1; }
+  78%  { transform: translateY(2px); animation-timing-function: cubic-bezier(.2,.6,.3,1); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.t-roof-label { animation: fade .6s ease-out both; animation-delay: 3.15s; }
+.t-shadow { animation: fade .4s ease-out both; animation-delay: 3.0s; }
+
+/* With JS, the animation waits until the figure is on screen (on phones it sits below the fold). */
+.js .hero-art:not(.play) * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-art *, .hero-art *::before { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Section frame ---------- */
+section { scroll-margin-top: 24px; }
+.section { padding: 120px 0; }
+.section-head { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: end; margin-bottom: 64px; }
+.section-head .eyebrow { margin-bottom: 20px; }
+.section-head p { font-size: 19px; color: var(--ink-soft); max-width: 34em; }
+
+.divider { display: flex; align-items: center; gap: 18px; color: var(--rule); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.divider svg { width: 34px; height: 14px; }
+
+/* ---------- Problem ---------- */
+.drift { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.drift figure { margin: 0; padding: 36px 28px 28px; border-left: 1px solid var(--rule); }
+.drift figure:first-child { border-left: 0; padding-left: 0; }
+.drift svg { width: 100%; max-width: 168px; height: auto; margin-bottom: 22px; }
+.drift figcaption { font-size: 15px; color: var(--ink-soft); }
+.drift figcaption b { display: block; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.problem-close { margin-top: 40px; font-family: var(--font-serif); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.3; max-width: 30em; }
+.problem-close em { color: var(--terracotta); }
+
+/* ---------- How it works ---------- */
+.how { background: var(--marble); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.how-art { margin: 0 0 56px; }
+.how-art svg { width: 100%; height: auto; }
+.how-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--ink); }
+.how-legend > div { padding: 32px 40px 0 0; }
+.how-legend > div + div { padding: 32px 0 0 40px; border-left: 1px solid var(--rule); }
+.how-legend .tag { font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.how-legend .tag i { width: 14px; height: 14px; display: inline-block; }
+.how-legend h3 { margin-bottom: 14px; }
+.how-legend p { color: var(--ink-soft); margin-bottom: 20px; }
+.how-legend ul { list-style: none; margin: 0; padding: 0; }
+.how-legend li { padding: 11px 0; border-top: 1px solid var(--rule); font-size: 16px; }
+
+/* ---------- Benefits ---------- */
+.benefits { display: grid; grid-template-columns: repeat(4, 1fr); }
+.benefit { padding: 0 32px; border-left: 1px solid var(--rule); }
+.benefit:first-child { padding-left: 0; border-left: 0; }
+.benefit svg { width: 44px; height: 44px; margin-bottom: 28px; color: var(--ink); }
+.benefit h3 { font-size: 25px; margin-bottom: 12px; }
+.benefit p { color: var(--ink-soft); font-size: 16px; }
+
+/* ---------- Workflow (4 columns under one pediment) ---------- */
+.workflow { background: var(--stone-deep); }
+.portico { position: relative; }
+.portico-roof { display: block; width: 100%; height: 72px; color: var(--ink); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border-top: 1px solid var(--ink); padding-top: 20px; }
+.step { background: var(--marble); border: 1px solid var(--rule); padding: 36px 28px 40px; display: flex; flex-direction: column; min-height: 320px; position: relative; }
+.step::before, .step::after { content: ""; position: absolute; top: 18px; bottom: 18px; width: 1px; background: var(--rule); }
+.step::before { left: 10px; } .step::after { right: 10px; }
+.step .num { font-family: var(--font-serif); font-size: 56px; line-height: 1; color: var(--terracotta); margin-bottom: 28px; }
+.step h3 { margin-bottom: 12px; }
+.step p { color: var(--ink-soft); font-size: 16px; }
+.portico-base { height: 12px; border: 1px solid var(--ink); margin: 20px -12px 0; background: var(--marble); }
+.portico-base + .portico-base { margin: -1px -24px 0; background: var(--stone); }
+
+/* ---------- Developers ---------- */
+.dev { padding: 96px 0; }
+.dev-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; }
+.dev .badge { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--terracotta); border: 1px solid var(--terracotta); padding: 6px 12px; margin-bottom: 22px; }
+.dev h2 { font-size: clamp(32px, 3.4vw, 44px); margin-bottom: 18px; }
+.dev .copy p { color: var(--ink-soft); margin-bottom: 16px; }
+.dev .copy p:last-child { margin-bottom: 0; }
+.dev-facts { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 0 0 36px; }
+.dev-facts div { padding: 22px 16px 22px 0; }
+.dev-facts div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+.dev-facts dt { font-family: var(--font-serif); font-size: 44px; line-height: 1; margin-bottom: 10px; }
+.dev-facts dd { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+
+/* ---------- CTA ---------- */
+.cta { padding: 120px 0 128px; text-align: center; border-top: 1px solid var(--rule); }
+.cta svg { width: min(420px, 100%); height: auto; margin: 0 auto 40px; }
+.cta h2 { max-width: 15em; margin: 0 auto 22px; }
+.cta p { font-size: 19px; color: var(--ink-soft); max-width: 32em; margin: 0 auto 40px; }
+.cta .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+
+/* ---------- Footer ---------- */
+.site-footer { border-top: 1px solid var(--ink); padding: 56px 0 40px; font-size: 15px; }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 48px; }
+.site-footer p { color: var(--ink-soft); max-width: 28em; margin-top: 18px; }
+.site-footer h2 { font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 16px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; }
+.site-footer li + li { margin-top: 10px; }
+.site-footer ul a { color: var(--ink); text-decoration: none; }
+.site-footer ul a:hover { color: var(--terracotta); }
+.footer-base { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--ink-mute); font-size: 14px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 56px; }
+  .hero-art { max-width: 620px; }
+  .benefits { grid-template-columns: 1fr 1fr; row-gap: 48px; }
+  .benefit:nth-child(3) { padding-left: 0; border-left: 0; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .dev-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 860px) {
+  .section { padding: 88px 0; }
+  .section-head { grid-template-columns: 1fr; gap: 20px; margin-bottom: 44px; }
+  .drift { grid-template-columns: 1fr 1fr; }
+  .drift figure:nth-child(3) { border-left: 0; padding-left: 0; }
+  .drift figure:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .how-legend { grid-template-columns: 1fr; }
+  .how-legend > div, .how-legend > div + div { padding: 28px 0 0; border-left: 0; }
+  .how-legend > div + div { margin-top: 28px; border-top: 1px solid var(--rule); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  body { font-size: 16px; }
+  .site-header .wrap { height: 64px; }
+  .hero { padding: 44px 0 72px; }
+  .hero h1 { margin: 18px 0 20px; }
+  .hero .lede { font-size: 18px; }
+  .hero .actions { margin-top: 30px; }
+  .hero .actions .btn { flex: 1 1 100%; }
+  .hero .facts { margin-top: 30px; }
+  .hero-art figcaption { flex-direction: column; gap: 4px; }
+  .drift figure { padding: 24px 0 20px 16px; }
+  .drift figure:nth-child(odd) { padding: 24px 16px 20px 0; }
+  .drift svg { max-width: 136px; }
+  .benefits { grid-template-columns: 1fr; row-gap: 40px; }
+  .benefit, .benefit:first-child, .benefit:nth-child(3) { padding: 32px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .benefit svg { margin-bottom: 20px; }
+  .portico-roof { height: 48px; }
+  .steps { grid-template-columns: 1fr; gap: 14px; }
+  .step { min-height: 0; padding: 28px 24px 30px; }
+  .step .num { font-size: 44px; margin-bottom: 18px; }
+  .portico-base { margin: 14px -6px 0; }
+  .portico-base + .portico-base { margin: 0 -12px; }
+  .dev { padding: 72px 0; }
+  .dev-grid { gap: 20px; }
+  .dev-facts { grid-template-columns: 1fr 1fr; }
+  .dev-facts div, .dev-facts div + div { padding: 18px 12px 18px 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .dev-facts div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .dev-facts div:last-child { grid-column: 1 / -1; border-bottom: 0; }
+  .dev-facts dt { font-size: 38px; }
+  .cta { padding: 88px 0 96px; }
+  .cta .actions .btn { flex: 1 1 100%; }
+  .footer-grid { gap: 36px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Pediment home">
+      <!-- Logo mark: a terracotta pediment carried by four columns on one base -->
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2 11 L16 3 L30 11 Z" fill="var(--terracotta)"/>
+        <rect x="3" y="12.5" width="26" height="2" fill="var(--ink)"/>
+        <rect x="5" y="16" width="3" height="10" fill="var(--ink)"/>
+        <rect x="11.33" y="16" width="3" height="10" fill="var(--ink)"/>
+        <rect x="17.67" y="16" width="3" height="10" fill="var(--ink)"/>
+        <rect x="24" y="16" width="3" height="10" fill="var(--ink)"/>
+        <rect x="2" y="27.5" width="28" height="2" fill="var(--ink)"/>
+      </svg>
+      <span>Pediment</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===== Hero ===== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">WordPress framework for agencies</span>
+        <h1 id="hero-title">Build the columns once. <em>Every client’s brand</em> sits on top.</h1>
+        <p class="lede">Pediment keeps the parts every client site needs in one plugin that you maintain in one place. Each client keeps a small theme that holds only what makes them, them.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary" href="#how">See how it works</a>
+        </div>
+        <div class="facts" aria-label="Key facts">
+          <span>Open source</span>
+          <span>Works in the normal block editor</span>
+          <span>Multilingual</span>
+        </div>
+      </div>
+
+      <figure class="hero-art">
+        <div class="stage">
+          <svg viewBox="0 0 560 500" role="img" aria-labelledby="art-title">
+            <title id="art-title">A temple front: a stepped base, four columns labelled Design system, Forms, Updates and Structure, and a terracotta pediment on top labelled Your client’s brand.</title>
+
+            <!-- ground -->
+            <line x1="0" y1="470.5" x2="560" y2="470.5" stroke="var(--rule)" stroke-width="1"/>
+
+            <!-- stylobate: three steps, drawn bottom first -->
+            <g stroke="var(--ink)" stroke-width="1.5" fill="var(--stone-deep)" stroke-linejoin="miter">
+              <path class="t-step s1" pathLength="1" d="M30 470 H530 V450 H30 Z"/>
+              <path class="t-step s2" pathLength="1" d="M46 450 H514 V432 H46 Z"/>
+              <path class="t-step s3" pathLength="1" d="M62 432 H498 V416 H62 Z"/>
+            </g>
+
+            <!-- columns -->
+            <g stroke="var(--ink)" stroke-width="1.5" fill="var(--marble)">
+              <g class="t-col c1">
+                <rect x="76" y="402" width="72" height="14"/>
+                <rect x="80" y="186" width="64" height="216"/>
+                <path d="M84 186 L80 178 H144 L140 186" fill="var(--stone-deep)"/>
+                <rect x="74" y="166" width="76" height="12"/>
+                <path d="M90 194 V394 M134 194 V394" stroke="var(--rule)" stroke-width="1"/>
+              </g>
+              <g class="t-col c2">
+                <rect x="188" y="402" width="72" height="14"/>
+                <rect x="192" y="186" width="64" height="216"/>
+                <path d="M196 186 L192 178 H256 L252 186" fill="var(--stone-deep)"/>
+                <rect x="186" y="166" width="76" height="12"/>
+                <path d="M202 194 V394 M246 194 V394" stroke="var(--rule)" stroke-width="1"/>
+              </g>
+              <g class="t-col c3">
+                <rect x="300" y="402" width="72" height="14"/>
+                <rect x="304" y="186" width="64" height="216"/>
+                <path d="M308 186 L304 178 H368 L364 186" fill="var(--stone-deep)"/>
+                <rect x="298" y="166" width="76" height="12"/>
+                <path d="M314 194 V394 M358 194 V394" stroke="var(--rule)" stroke-width="1"/>
+              </g>
+              <g class="t-col c4">
+                <rect x="412" y="402" width="72" height="14"/>
+                <rect x="416" y="186" width="64" height="216"/>
+                <path d="M420 186 L416 178 H480 L476 186" fill="var(--stone-deep)"/>
+                <rect x="410" y="166" width="76" height="12"/>
+                <path d="M426 194 V394 M470 194 V394" stroke="var(--rule)" stroke-width="1"/>
+              </g>
+            </g>
+
+            <!-- column labels, read bottom to top -->
+            <g font-family="Instrument Sans, system-ui, sans-serif" font-size="16" font-weight="500" letter-spacing="2.4" fill="var(--ink-soft)" text-anchor="middle">
+              <text class="t-label c1" transform="translate(118 294) rotate(-90)">DESIGN SYSTEM</text>
+              <text class="t-label c2" transform="translate(230 294) rotate(-90)">FORMS</text>
+              <text class="t-label c3" transform="translate(342 294) rotate(-90)">UPDATES</text>
+              <text class="t-label c4" transform="translate(454 294) rotate(-90)">STRUCTURE</text>
+            </g>
+
+            <!-- soft contact shadow where the roof meets the capitals -->
+            <rect class="t-shadow" x="64" y="166" width="432" height="3" fill="var(--ink)" opacity=".08"/>
+
+            <!-- entablature + pediment, settles as one -->
+            <g class="t-roof">
+              <rect x="58" y="138" width="444" height="28" fill="var(--marble)" stroke="var(--ink)" stroke-width="1.5"/>
+              <line x1="58" y1="150" x2="502" y2="150" stroke="var(--rule)" stroke-width="1"/>
+              <path d="M44 138 L280 30 L516 138 Z" fill="var(--terracotta)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="miter"/>
+              <path d="M90 128 L280 42 L470 128 Z" fill="none" stroke="var(--marble)" stroke-opacity=".35" stroke-width="1"/>
+              <text class="t-roof-label" x="280" y="112" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="27" fill="var(--marble)">Your client’s brand</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption><span><b>The plugin</b> carries the load.</span><span><b>The client’s brand</b> sits on top.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="wrap divider" aria-hidden="true"><svg viewBox="0 0 34 14"><path d="M1 13 L17 1.5 L33 13 Z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+
+  <!-- ===== Problem ===== -->
+  <section class="section" id="problem" aria-labelledby="problem-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">The problem</span>
+          <h2 id="problem-title">Every client site starts from scratch. Again.</h2>
+        </div>
+        <p>Your agency builds the same machinery for every client: the hero, the FAQ, the contact form, the deployment. Each copy drifts a little further from the last, and each fix has to be made once per site.</p>
+      </div>
+
+      <div class="drift">
+        <figure>
+          <svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.4">
+            <path d="M12 40 L60 14 L108 40 Z" fill="var(--terracotta)"/>
+            <rect x="16" y="40" width="88" height="7" fill="var(--marble)"/>
+            <rect x="24" y="47" width="9" height="38" fill="var(--marble)"/><rect x="45" y="47" width="9" height="38" fill="var(--marble)"/><rect x="66" y="47" width="9" height="38" fill="var(--marble)"/><rect x="87" y="47" width="9" height="38" fill="var(--marble)"/>
+            <rect x="10" y="85" width="100" height="7" fill="var(--stone-deep)"/>
+          </svg>
+          <figcaption><b>The first site</b>Built with care, and it works.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.4">
+            <path d="M12 40 L60 14 L108 40 Z" fill="var(--client-teal)"/>
+            <rect x="16" y="40" width="88" height="7" fill="var(--marble)"/>
+            <rect x="24" y="47" width="9" height="38" fill="var(--marble)"/><rect x="45" y="47" width="9" height="38" fill="var(--marble)"/><rect x="87" y="47" width="9" height="38" fill="var(--marble)"/>
+            <rect x="66" y="47" width="9" height="38" stroke-dasharray="3 3" stroke="var(--ink-mute)"/>
+            <rect x="10" y="85" width="100" height="7" fill="var(--stone-deep)"/>
+          </svg>
+          <figcaption><b>A copy</b>The contact form was rebuilt and lost a feature.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.4">
+            <g transform="rotate(-3 60 40)"><path d="M12 40 L60 14 L108 40 Z" fill="var(--client-ochre)"/><rect x="16" y="40" width="88" height="7" fill="var(--marble)"/></g>
+            <rect x="24" y="47" width="9" height="38" fill="var(--marble)"/><rect x="45" y="45" width="9" height="40" fill="var(--marble)"/><rect x="66" y="43" width="9" height="42" fill="var(--marble)"/><rect x="87" y="42" width="9" height="43" fill="var(--marble)"/>
+            <rect x="10" y="85" width="100" height="7" fill="var(--stone-deep)"/>
+          </svg>
+          <figcaption><b>A copy of the copy</b>Patched by hand. The FAQ works a little differently here.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 120 100" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="1.4">
+            <g transform="translate(4 -4) rotate(5 60 40)"><path d="M12 40 L60 14 L108 40 Z" fill="var(--stone-deep)"/><rect x="16" y="40" width="88" height="7" fill="var(--marble)"/></g>
+            <rect x="22" y="49" width="9" height="36" fill="var(--marble)"/><rect x="47" y="51" width="9" height="34" fill="var(--marble)"/><rect x="85" y="47" width="9" height="38" fill="var(--marble)"/>
+            <rect x="10" y="85" width="100" height="7" fill="var(--stone-deep)"/>
+          </svg>
+          <figcaption><b>The oldest site</b>Still waiting for the fix you made last month.</figcaption>
+        </figure>
+      </div>
+
+      <p class="problem-close">The work is not hard. It is the same work, done again and again, <em>and it never stays the same.</em></p>
+    </div>
+  </section>
+
+  <!-- ===== How it works ===== -->
+  <section class="section how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">How it works</span>
+          <h2 id="how-title">The plugin carries the load. The theme carries the brand.</h2>
+        </div>
+        <p>Pediment splits a client site in two. The shared machinery lives in one WordPress plugin. Everything that makes a client unique lives in a small theme of their own.</p>
+      </div>
+
+      <figure class="how-art">
+        <svg viewBox="0 0 1120 300" aria-hidden="true">
+          <!-- one shared foundation -->
+          <rect x="20" y="262" width="1080" height="20" fill="var(--stone-deep)" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="40" y="246" width="1040" height="16" fill="var(--stone-deep)" stroke="var(--ink)" stroke-width="1.5"/>
+          <!-- three temples -->
+          <g stroke="var(--ink)" stroke-width="1.5">
+            <g>
+              <path d="M70 88 L200 30 L330 88 Z" fill="var(--terracotta)"/>
+              <rect x="80" y="88" width="240" height="18" fill="var(--marble)"/>
+              <g fill="var(--marble)"><rect x="96" y="106" width="26" height="140"/><rect x="157" y="106" width="26" height="140"/><rect x="217" y="106" width="26" height="140"/><rect x="278" y="106" width="26" height="140"/></g>
+            </g>
+            <g>
+              <path d="M430 88 L560 30 L690 88 Z" fill="var(--client-teal)"/>
+              <rect x="440" y="88" width="240" height="18" fill="var(--marble)"/>
+              <g fill="var(--marble)"><rect x="456" y="106" width="26" height="140"/><rect x="517" y="106" width="26" height="140"/><rect x="577" y="106" width="26" height="140"/><rect x="638" y="106" width="26" height="140"/></g>
+            </g>
+            <g>
+              <path d="M790 88 L920 30 L1050 88 Z" fill="var(--client-ochre)"/>
+              <rect x="800" y="88" width="240" height="18" fill="var(--marble)"/>
+              <g fill="var(--marble)"><rect x="816" y="106" width="26" height="140"/><rect x="877" y="106" width="26" height="140"/><rect x="937" y="106" width="26" height="140"/><rect x="998" y="106" width="26" height="140"/></g>
+            </g>
+          </g>
+          <!-- bracket marks -->
+          <g stroke="var(--ink-mute)" stroke-width="1" fill="none">
+            <path d="M70 14 V8 H330 V14"/><path d="M430 14 V8 H690 V14"/><path d="M790 14 V8 H1050 V14"/>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="how-legend">
+        <div>
+          <div class="tag"><i aria-hidden="true" style="background:var(--stone-deep);border:1px solid var(--ink)"></i>Underneath: one plugin</div>
+          <h3>Built once, maintained in one place</h3>
+          <p>Fixes and improvements reach every client site through normal WordPress updates.</p>
+          <ul>
+            <li>A shared design system: cards, panels, stats, steps, FAQs</li>
+            <li>Contact forms that work the same on every site</li>
+            <li>Page structure you can set up, review and release</li>
+            <li>Multilingual sites</li>
+          </ul>
+        </div>
+        <div>
+          <div class="tag"><i aria-hidden="true" style="background:var(--terracotta)"></i>On top: a theme per client</div>
+          <h3>Small, and only about the client</h3>
+          <p>The theme holds what makes this client this client, and nothing else. No build step.</p>
+          <ul>
+            <li>Brand colours and fonts</li>
+            <li>Logo and page content</li>
+            <li>The list of pages the site needs</li>
+            <li>Anything the client needs that no one else does</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Benefits ===== -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Why agencies use it</span>
+          <h2 id="features-title">Less rebuilding. More time for the work clients see.</h2>
+        </div>
+        <p>A strong foundation does its job quietly. Your team spends its hours on brand, content and craft, not on the tenth copy of the same contact form.</p>
+      </div>
+
+      <div class="benefits">
+        <article class="benefit">
+          <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 14 L9 10 L15 14 Z M16 14 L22 10 L28 14 Z M29 14 L35 10 L41 14 Z" fill="var(--terracotta)" stroke="var(--terracotta)"/>
+            <path d="M5 17 V33 M13 17 V33 M18 17 V33 M26 17 V33 M31 17 V33 M39 17 V33"/>
+            <rect x="2" y="35" width="40" height="5"/>
+          </svg>
+          <h3>Fix once, fixed everywhere</h3>
+          <p>Improve a form or a section in the plugin, and every client site gets it with the next update.</p>
+        </article>
+        <article class="benefit">
+          <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="4" y="6" width="16" height="14"/><rect x="24" y="6" width="16" height="14"/><rect x="4" y="24" width="16" height="14"/><rect x="24" y="24" width="16" height="14" fill="var(--terracotta)" stroke="var(--terracotta)"/>
+          </svg>
+          <h3>Consistent by design</h3>
+          <p>Cards, panels, stats, steps and FAQs come from one design system, so every page looks finished.</p>
+        </article>
+        <article class="benefit">
+          <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <rect x="5" y="4" width="34" height="36"/>
+            <path d="M10 15 L22 9 L34 15 Z" fill="var(--terracotta)" stroke="var(--terracotta)"/>
+            <path d="M10 22 H34 M10 28 H34 M10 34 H24"/>
+          </svg>
+          <h3>Editors stay in WordPress</h3>
+          <p>Your clients edit pages in the normal block editor. Nothing new to learn, nothing to break.</p>
+        </article>
+        <article class="benefit">
+          <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M4 38 H40"/><path d="M8 38 V20 M18 38 V20 M26 38 V20 M36 38 V20"/>
+            <path d="M5 17 L22 7 L39 17 Z" fill="var(--terracotta)" stroke="var(--terracotta)"/>
+            <path d="M30 26 l3 3 l6 -7" stroke="var(--terracotta)" stroke-width="1.8"/>
+          </svg>
+          <h3>AI help, within your rules</h3>
+          <p>AI assistants can build and edit pages for you. Every change is checked against your design rules first.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Workflow ===== -->
+  <section class="section workflow" id="workflow" aria-labelledby="workflow-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">The workflow</span>
+          <h2 id="workflow-title">From first command to launch, in four steps.</h2>
+        </div>
+        <p>Every site follows the same path, so your team always knows what comes next, and so does your client.</p>
+      </div>
+
+      <div class="portico">
+        <svg class="portico-roof" viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 72 L500 2 L1000 72" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <ol class="steps">
+          <li class="step">
+            <span class="num" aria-hidden="true">I</span>
+            <h3>Set up</h3>
+            <p>One command creates a new client site, with every page in place and ready to fill.</p>
+          </li>
+          <li class="step">
+            <span class="num" aria-hidden="true">II</span>
+            <h3>Brand</h3>
+            <p>Set the client’s colours, fonts and logo in their own small theme. The whole site follows.</p>
+          </li>
+          <li class="step">
+            <span class="num" aria-hidden="true">III</span>
+            <h3>Build pages</h3>
+            <p>Build pages in the block editor from the shared design system, by hand or with an AI assistant.</p>
+          </li>
+          <li class="step">
+            <span class="num" aria-hidden="true">IV</span>
+            <h3>Release</h3>
+            <p>Review the changes, then release them like any software project. Later fixes arrive as updates.</p>
+          </li>
+        </ol>
+        <div class="portico-base" aria-hidden="true"></div>
+        <div class="portico-base" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== For developers ===== -->
+  <section class="dev" id="developers" aria-labelledby="dev-title">
+    <div class="wrap">
+      <dl class="dev-facts">
+        <div><dt>1</dt><dd>plugin for all client sites</dd></div>
+        <div><dt>1</dt><dd>command to set up a site</dd></div>
+        <div><dt>0</dt><dd>build steps in a client theme</dd></div>
+        <div><dt>6.9+</dt><dd>WordPress</dd></div>
+        <div><dt>8.1+</dt><dd>PHP</dd></div>
+      </dl>
+      <div class="dev-grid">
+        <div>
+          <span class="badge">For developers</span>
+          <h2 id="dev-title">Plain WordPress underneath. Nothing hidden.</h2>
+        </div>
+        <div class="copy">
+          <p>Each client theme is a standard block theme. Its colours and type live in theme.json, its pages are block patterns, and a manifest lists the pages the site should have. The page structure lives in git, so you review and release it like any other code.</p>
+          <p>The plugin includes an MCP server, so AI assistants can write pages directly. Every write is checked against the block styles and design rules before it is saved. Multilingual sites are supported out of the box.</p>
+          <p>Pediment is open source. <a href="https://github.com/Bergert-Digital/Pediment">Read the code on GitHub</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Closing CTA ===== -->
+  <section class="cta" id="contact" aria-labelledby="cta-title">
+    <div class="wrap">
+      <svg viewBox="0 0 420 120" aria-hidden="true">
+        <path d="M10 70 L210 8 L410 70 Z" fill="var(--terracotta)" stroke="var(--ink)" stroke-width="1.2"/>
+        <rect x="20" y="70" width="380" height="10" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <path d="M58 80 V112 M154 80 V112 M266 80 V112 M362 80 V112" stroke="var(--ink)" stroke-width="1.2"/>
+        <path d="M0 118 H420" stroke="var(--rule)" stroke-width="1"/>
+      </svg>
+      <h2 id="cta-title">Start your next client site on a <em>solid foundation</em>.</h2>
+      <p>Pediment is free and open source. Set up your first site with one command, or talk to us about bringing your agency’s sites across.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started on GitHub <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary" href="mailto:hello@pediment.dev">Contact us</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="about">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Pediment home">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M2 11 L16 3 L30 11 Z" fill="var(--terracotta)"/>
+            <rect x="3" y="12.5" width="26" height="2" fill="var(--ink)"/>
+            <rect x="5" y="16" width="3" height="10" fill="var(--ink)"/>
+            <rect x="11.33" y="16" width="3" height="10" fill="var(--ink)"/>
+            <rect x="17.67" y="16" width="3" height="10" fill="var(--ink)"/>
+            <rect x="24" y="16" width="3" height="10" fill="var(--ink)"/>
+            <rect x="2" y="27.5" width="28" height="2" fill="var(--ink)"/>
+          </svg>
+          <span>Pediment</span>
+        </a>
+        <p>Pediment is an open-source WordPress framework for agency client sites. One plugin carries the shared work. Each client keeps a small theme of their own.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#developers">For developers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/Bergert-Digital/Pediment">GitHub</a></li>
+          <li><a href="mailto:hello@pediment.dev">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 Pediment</span>
+      <span>Requires WordPress 6.9+ and PHP 8.1+</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var art = document.querySelector('.hero-art');
+  if (art && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { art.classList.add('play'); io.disconnect(); }
+      });
+    }, { threshold: 0.1 });
+    io.observe(art);
+  }
+})();
+(function () {
+  var btn = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('site-nav');
+  if (!btn || !nav) return;
+  btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Close' : 'Menu';
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Menu'; }
+  });
+})();
+</script>
+</body>
+</html>

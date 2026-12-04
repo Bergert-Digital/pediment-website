@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediment wordmarks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Unbounded:wght@600;700&family=Space+Grotesk:wght@700&family=Syne:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Sora:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0A2540;
+  --body: #425466;
+  --muted: #5B6B7F;
+  --line: #E3E8EF;
+  --grad: linear-gradient(115deg, #4F46E5 0%, #7C3AED 32%, #C056E0 58%, #FF7A59 84%, #FFB547 100%);
+  --mesh: radial-gradient(60% 55% at 18% 22%, rgba(99,102,241,.95) 0%, rgba(99,102,241,0) 70%),
+          radial-gradient(55% 50% at 88% 12%, rgba(255,122,89,.95) 0%, rgba(255,122,89,0) 70%),
+          radial-gradient(50% 45% at 78% 86%, rgba(255,181,71,.9) 0%, rgba(255,181,71,0) 70%),
+          linear-gradient(135deg, #5B4CF0 0%, #8B3FE0 50%, #F06A7A 100%);
+  --font: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--body); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+main { max-width: 1280px; margin: 0 auto; padding: 56px 16px 80px; }
+h1 { color: var(--ink); font-size: 32px; letter-spacing: -0.03em; margin: 0 0 8px; }
+.intro { margin: 0 0 40px; max-width: 48rem; line-height: 1.6; }
+.table { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 200px repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > * { padding: 20px 16px; display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.row > .k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.head > * { font-size: 14px; font-weight: 600; color: var(--ink); background: #F6F9FC; }
+.head small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; margin-top: 2px; }
+.head .pick { color: #047857; }
+.dark > * { background: var(--ink); }
+.dark .k { color: #C7D2E0; }
+.grad { background: var(--mesh); }
+.grad > * { background: transparent; }
+.grad .k { color: #fff; }
+
+.wm { color: var(--ink); white-space: nowrap; line-height: 1; }
+.wm.lg { font-size: clamp(22px, 2.25vw, 33px); }
+.wm.hd { font-size: 22px; }
+.wm.white { color: #fff; }
+.f1 { font-family: 'Unbounded', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+.f2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.04em; }
+.f3 { font-family: 'Syne', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.f4 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.035em; }
+.f5 { font-family: 'Sora', sans-serif; font-weight: 700; letter-spacing: -0.04em; }
+
+/* the detail: the dot of the i is a small gradient pediment */
+.wm .i { position: relative; display: inline-block; }
+.wm .i::before { content: ""; position: absolute; left: 50%; top: -0.08em; width: 0.56em; height: 0.26em; transform: translateX(-50%); background: var(--grad); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.wm.mono .i::before, .wm.white .i::before { background: currentColor; }
+
+.fav { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: #fff; background: var(--grad); font-size: 20px; line-height: 1; }
+.fav.mono { background: var(--ink); }
+.fav16 { width: 16px; height: 16px; border-radius: 4px; font-size: 10.5px; }
+.cell-gap { gap: 10px; }
+@media (max-width: 900px) {
+  .table { border: 0; }
+  .wm.lg { font-size: 28px; }
+  .row { grid-template-columns: 1fr; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .row > .k { padding-bottom: 4px; }
+  .head { display: none; }
+  .row > *:not(.k)::before { content: attr(data-f); font: 600 12px var(--font); color: var(--muted); width: 120px; flex: none; }
+  .dark > *:not(.k)::before { color: #C7D2E0; }
+  .grad > *:not(.k)::before { color: #fff; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pediment wordmarks</h1>
+  <p class="intro">Five display fonts from Google Fonts, all modern sans faces. Each wordmark has one small detail: the dot of the "i" is a pediment triangle. The favicon is the "P" in the same font. <strong>The pick for the page is Unbounded.</strong> In production, the favicon would be exported to outlines, because an SVG favicon cannot load a web font.</p>
+
+  <div class="table" role="table" aria-label="Wordmark candidates">
+    <div class="row head" role="row">
+      <span class="k" role="columnheader">Size or use</span>
+      <span role="columnheader"><span>Unbounded 600<small class="pick">Pick</small></span></span>
+      <span role="columnheader"><span>Space Grotesk 700<small>Technical</small></span></span>
+      <span role="columnheader"><span>Syne 800<small>Expressive</small></span></span>
+      <span role="columnheader"><span>Bricolage Grotesque 800<small>Warm</small></span></span>
+      <span role="columnheader"><span>Sora 700<small>Geometric</small></span></span>
+    </div>
+
+    <div class="row" role="row">
+      <span class="k">Header size</span>
+      <span data-f="Unbounded"><span class="wm hd f1">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Space Grotesk"><span class="wm hd f2">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Syne"><span class="wm hd f3">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Bricolage"><span class="wm hd f4">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Sora"><span class="wm hd f5">Ped<span class="i">ı</span>ment</span></span>
+    </div>
+    <div class="row" role="row">
+      <span class="k">Large</span>
+      <span data-f="Unbounded"><span class="wm lg f1">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Space Grotesk"><span class="wm lg f2">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Syne"><span class="wm lg f3">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Bricolage"><span class="wm lg f4">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Sora"><span class="wm lg f5">Ped<span class="i">ı</span>ment</span></span>
+    </div>
+    <div class="row" role="row">
+      <span class="k">32 px and 16 px favicon</span>
+      <span class="cell-gap" data-f="Unbounded"><span class="fav f1">P</span><span class="fav mono f1">P</span><span class="fav fav16 f1">P</span></span>
+      <span class="cell-gap" data-f="Space Grotesk"><span class="fav f2">P</span><span class="fav mono f2">P</span><span class="fav fav16 f2">P</span></span>
+      <span class="cell-gap" data-f="Syne"><span class="fav f3">P</span><span class="fav mono f3">P</span><span class="fav fav16 f3">P</span></span>
+      <span class="cell-gap" data-f="Bricolage"><span class="fav f4">P</span><span class="fav mono f4">P</span><span class="fav fav16 f4">P</span></span>
+      <span class="cell-gap" data-f="Sora"><span class="fav f5">P</span><span class="fav mono f5">P</span><span class="fav fav16 f5">P</span></span>
+    </div>
+    <div class="row" role="row">
+      <span class="k">One colour</span>
+      <span data-f="Unbounded"><span class="wm hd mono f1">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Space Grotesk"><span class="wm hd mono f2">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Syne"><span class="wm hd mono f3">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Bricolage"><span class="wm hd mono f4">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Sora"><span class="wm hd mono f5">Ped<span class="i">ı</span>ment</span></span>
+    </div>
+    <div class="row dark" role="row">
+      <span class="k">Reversed</span>
+      <span data-f="Unbounded"><span class="wm hd white f1">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Space Grotesk"><span class="wm hd white f2">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Syne"><span class="wm hd white f3">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Bricolage"><span class="wm hd white f4">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Sora"><span class="wm hd white f5">Ped<span class="i">ı</span>ment</span></span>
+    </div>
+    <div class="row grad" role="row">
+      <span class="k">On the hero background</span>
+      <span data-f="Unbounded"><span class="wm lg white f1">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Space Grotesk"><span class="wm lg white f2">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Syne"><span class="wm lg white f3">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Bricolage"><span class="wm lg white f4">Ped<span class="i">ı</span>ment</span></span>
+      <span data-f="Sora"><span class="wm lg white f5">Ped<span class="i">ı</span>ment</span></span>
+    </div>
+  </div>
+</main>
+</body>
+</html>
