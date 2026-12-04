@@ -8,7 +8,7 @@ pedimenttheme.com. The new site started from a fresh seed; no content was copied
 | Host | `bcloud-2` (91.99.59.44), Hetzner Cloud, old Bergert Digital account (hcloud context `bcloud`) |
 | Coolify | project "Pediment", environment `production`, service "Pediment Website" (uuid `vf7j8qnhabl0jpvnpqujljxr`) |
 | Stack | `docker-compose.yml` in this folder: `wordpress:7.1.5-php8.3-apache` + `mariadb:11.4.14`, named volumes `wp_html` and `db_data` |
-| Software | Pediment plugin 6.11.0, MCP Adapter 0.7.0, theme `pediment-website` 1.3.0 |
+| Software | Pediment plugin 6.11.0, MCP Adapter 0.7.0, theme `pediment-website` 1.5.0 (since 2026-12-04) |
 | Domains | `https://pediment.dev` (canonical), `https://www.pediment.dev` (WordPress redirects it to the apex). The old `https://pedimenttheme.com` and `https://www.pedimenttheme.com` reach the same container; Apache answers them with a 301 to the same path on pediment.dev (vhost `pedimenttheme-redirect.conf` in `docker-compose.yml`). Let's Encrypt via Coolify's Traefik. |
 | DNS | Hetzner Cloud DNS zone `pediment.dev` (context `bcloud`, zone 1734274). `@` and `www` A → 91.99.59.44, no AAAA (like the other fleet domains), `@` TXT `v=spf1 -all` (no mail). Registrar: BergBytes konsoleH account, name servers hydrogen/oxygen/helium.ns.hetzner. Old domain: Cloud DNS zone `pedimenttheme.com` (context `bcloud`, zone 1368440, name servers ns1.your-server.de and the second-ns pair). Since 2026-12-03 its `@` and `www` A → 91.99.59.44, no AAAA. `@` TXT `v=spf1 -all`, no MX (no mail). Registrar: the old konsoleH account, as a plain domain registration. Its webhosting "Pediment" (www721) was cancelled on 2026-12-03 (T26480791). |
 | WordPress admin | https://pediment.dev/wp-admin, user `pediment`. Password: 1Password Private, "pediment.dev WordPress Admin". |
@@ -33,6 +33,23 @@ wp pediment seed --dry-run
 2. Run `wp theme install <release zip URL> --force` (or update in Appearance → Themes; the theme
    updates itself from GitHub releases).
 3. Run `wp pediment seed --dry-run`, then `wp pediment seed`, to add pages the release declares.
+
+### Replace the header, footer or menu with the theme's version
+
+The seed never changes a header, footer or menu that exists. To start them again from the
+theme's patterns and the manifest (as for the v12 homepage on 2026-12-04), save their content,
+then delete them and let the plugin and the seeder create them again:
+
+```bash
+wp post list --post_type=wp_template_part,wp_navigation --fields=ID,post_name   # the parts of this theme: check the wp_theme term
+wp post get <id> --field=post_content > /root/<backup>.html
+wp post delete <header-id> <footer-id> <menu-id> --force
+wp eval 'pediment_bootstrap_header_template_part(); pediment_bootstrap_footer_template_part();'
+wp pediment seed --dry-run && wp pediment seed                                  # creates the menu again
+```
+
+The 2026-12-04 rollout kept the database dump and the old content in
+`/root/pediment-rollout-20261204/` on bcloud-2.
 
 ## Change the stack
 
