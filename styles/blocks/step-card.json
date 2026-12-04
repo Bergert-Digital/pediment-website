@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Step card",
+	"slug": "step-card",
+	"blockTypes": [
+		"core/group"
+	],
+	"styles": {
+		"color": {
+			"background": "var:preset|color|surface"
+		},
+		"border": {
+			"radius": "var(--wp--custom--radius--md)",
+			"width": "1px",
+			"style": "solid",
+			"color": "var:preset|color|border"
+		},
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|50",
+				"right": "var:preset|spacing|50",
+				"bottom": "var:preset|spacing|50",
+				"left": "var:preset|spacing|50"
+			},
+			"blockGap": "var:preset|spacing|30"
+		},
+		"css": "position:relative;counter-increment:pw-step;padding-top:76px;&::before{content:counter(pw-step);position:absolute;top:26px;left:var(--wp--preset--spacing--50);width:30px;height:30px;border-radius:50%;background:var(--wp--preset--color--accent);color:var(--wp--preset--color--surface);font-size:14px;font-weight:600;line-height:30px;text-align:center}& > .wp-block-pediment-icon{position:absolute;top:30px;right:var(--wp--preset--spacing--50);margin:0;color:var(--wp--preset--color--accent);font-size:22px}& > .is-style-fine{margin-top:var(--wp--preset--spacing--30)}"
+	}
+}

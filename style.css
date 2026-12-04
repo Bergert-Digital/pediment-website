@@ -11,4 +11,37 @@ Text Domain: pediment-website
 Update URI: https://github.com/Bergert-Digital/pediment-website
 */
 
-/* Client-specific CSS goes here. The design system ships in the Pediment plugin. */
+/*
+ * Layout rules that a named style cannot hold (media queries, header layout).
+ * Named looks live in styles/blocks/*.json; the illustrations in blocks/visual/.
+ * Colours come from theme.json presets and custom tokens only.
+ */
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[id] { scroll-margin-top: 80px; }
+:where(body) { -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--wp--preset--color--accent); outline-offset: 3px; }
+
+/* Header: sticky, translucent white with a hairline. The template part's own
+   <header> wrapper sticks, because the inner group is as tall as its parent. */
+.wp-site-blocks > header.wp-block-template-part { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 50; }
+.wp-site-blocks > header.wp-block-template-part .site-header { position: static; background: var(--wp--custom--color--header); }
+.site-header .pw-header-actions { margin-left: auto; }
+.site-header .wp-block-navigation { margin-left: var(--wp--preset--spacing--30); }
+@media (max-width: 859px) {
+	.site-header .is-style-github-link { display: none; }
+}
+
+/* The eyebrow is indigo on light bands and soft indigo on the dark band. */
+.is-style-band-dark .is-style-eyebrow.is-style-eyebrow { color: var(--wp--custom--color--accent-on-dark); }
+
+/* Split sections: text and one visual. Text comes first in the markup, so it
+   comes first on phones; .pw-flip puts the visual on the left on wide screens. */
+@media (min-width: 782px) {
+	.wp-block-columns.pw-flip > .wp-block-column:first-child { order: 2; }
+}
+
+/* Scroll reveal: opacity and transform only, so nothing moves the layout. */
+.pw-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; transition-delay: var(--pw-delay, 0s); }
+.pw-reveal.pw-in { opacity: 1; transform: none; }

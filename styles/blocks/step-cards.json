@@ -1,0 +1,12 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Step cards",
+	"slug": "step-cards",
+	"blockTypes": [
+		"core/group"
+	],
+	"styles": {
+		"css": "counter-reset:pw-step"
+	}
+}

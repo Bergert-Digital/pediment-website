@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediment: one base for every client site</title>
+<meta name="description" content="Pediment is an open-source WordPress framework for agency client sites. One plugin holds the design system and site machinery. Each client gets a small block theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Neutrals */
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+  /* Accents */
+  --sky-50: #f0f9ff;
+  --sky-100: #e0f2fe;
+  --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --sky-700: #0369a1;
+  --cyan-400: #22d3ee;
+  --indigo-50: #eef2ff;
+  --indigo-100: #e0e7ff;
+  --indigo-200: #c7d2fe;
+  --indigo-400: #818cf8;
+  --indigo-500: #6366f1;
+  --indigo-600: #4f46e5;
+  --indigo-700: #4338ca;
+  /* Example client brands (illustration only) */
+  --client-rose: #e11d48;
+  --client-emerald: #059669;
+  --client-amber: #d97706;
+  /* Syntax */
+  --code-bg: #f8fafc;
+  --code-key: #4338ca;
+  --code-str: #0369a1;
+  --code-num: #be185d;
+  --code-kw: #7c3aed;
+  --code-pun: #64748b;
+  --code-com: #64748b;
+  /* Roles */
+  --bg: var(--white);
+  --text: var(--slate-900);
+  --muted: var(--slate-600);
+  --border: var(--slate-200);
+  --grid: rgba(15, 23, 42, 0.055);
+  --focus: var(--sky-600);
+  /* Type */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.10);
+  --shadow-lg: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 48px -16px rgba(30, 41, 99, 0.18);
+  --gutter: 16px;
+  --max: 1200px;
+}
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+code, pre, .mono { font-family: var(--font-mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 16px; top: -48px; background: var(--slate-900); color: var(--white); padding: 8px 14px; border-radius: 8px; z-index: 100; text-decoration: none; font-weight: 600; }
+.skip:focus { top: 12px; }
+
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 18px; border-radius: 10px;
+  font: 600 15px/1 var(--font-sans); text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent; transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn-primary { background: var(--slate-900); color: var(--white); box-shadow: 0 1px 2px rgba(15,23,42,.2), inset 0 1px 0 rgba(255,255,255,.08); }
+.btn-primary:hover { background: var(--slate-700); }
+.btn-secondary { background: var(--white); color: var(--slate-900); border-color: var(--slate-200); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.btn-secondary:hover { border-color: var(--slate-300); background: var(--slate-50); }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { display: flex; align-items: center; height: 64px; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+.brand svg { width: 30px; height: 30px; }
+.nav { display: none; margin-left: 12px; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.nav a { display: block; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 14.5px; font-weight: 500; color: var(--slate-600); }
+.nav a:hover { color: var(--slate-900); background: var(--slate-100); }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.header-gh { display: none; }
+.menu { position: relative; }
+.menu summary {
+  list-style: none; cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 8px; border: 1px solid var(--border); color: var(--slate-700);
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary svg { width: 20px; height: 20px; }
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); width: 220px;
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); padding: 8px;
+}
+.menu-panel a { display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: 500; font-size: 15px; color: var(--slate-700); }
+.menu-panel a:hover { background: var(--slate-100); }
+@media (min-width: 900px) {
+  .nav { display: block; }
+  .menu { display: none; }
+  .header-gh { display: inline-flex; }
+}
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 56px 0 72px; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 35%, transparent 80%);
+          mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 35%, transparent 80%);
+}
+.hero::after {
+  content: ""; position: absolute; pointer-events: none;
+  width: 900px; height: 600px; right: -260px; top: -260px;
+  background: radial-gradient(closest-side, rgba(56,189,248,.20), transparent),
+              radial-gradient(closest-side at 30% 70%, rgba(99,102,241,.16), transparent);
+  filter: blur(10px);
+}
+.hero-grid { position: relative; z-index: 1; display: grid; gap: 48px; align-items: center; }
+@media (min-width: 1024px) {
+  .hero { padding: 80px 0 104px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; }
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 5px 12px 5px 6px; border-radius: 999px;
+  background: var(--white); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 500; color: var(--slate-600); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.pill b { white-space: nowrap; font-weight: 600; color: var(--sky-700); background: var(--sky-50); border-radius: 999px; padding: 2px 8px; }
+@media (max-width: 419px) { .pill-more { display: none; } }
+.pill:hover { border-color: var(--slate-300); }
+h1, h2, h3 { margin: 0; color: var(--slate-900); }
+.hero h1 {
+  margin-top: 22px;
+  font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.4rem);
+  line-height: 1.02; letter-spacing: -0.045em; font-weight: 800;
+}
+.grad {
+  background: linear-gradient(90deg, var(--sky-600), var(--indigo-600));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { margin: 22px 0 0; font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); line-height: 1.6; color: var(--muted); max-width: 34em; }
+.lead strong { color: var(--slate-900); font-weight: 600; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.start-line {
+  margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  font-size: 14px; color: var(--muted);
+}
+.start-line code {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: 10px;
+  background: var(--white); border: 1px solid var(--border);
+  font-size: 14px; color: var(--slate-900);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.start-line code span { color: var(--sky-700); font-weight: 600; }
+
+/* Stage (the animation) */
+.stage {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.stage-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(var(--white), var(--slate-50));
+}
+@media (max-width: 559px) { .stage-title { display: none; } .stage-bar { justify-content: center; } }
+.stage-title { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--slate-500); white-space: nowrap; }
+.clients { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--slate-100); }
+.clients button {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: transparent; cursor: pointer;
+  height: 30px; padding: 0 10px; border-radius: 7px;
+  font: 500 13px/1 var(--font-sans); color: var(--slate-600);
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.clients button i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+.clients button[aria-pressed="true"] { background: var(--white); color: var(--slate-900); box-shadow: 0 1px 2px rgba(15,23,42,.10), 0 0 0 1px rgba(15,23,42,.04); }
+.temple {
+  position: relative; aspect-ratio: 560 / 380;
+  background-image: radial-gradient(circle, var(--slate-300) 1px, transparent 1.2px);
+  background-size: 20px 20px; background-position: 10px 10px;
+}
+.temple svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.label {
+  position: absolute; left: 63%; right: 10px; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.label strong { display: flex; align-items: center; gap: 6px; font-size: clamp(11px, 0.55rem + .55vw, 13.5px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--slate-900); }
+.label strong i { width: 8px; height: 8px; border-radius: 2px; flex: none; display: block; }
+.label span { font: 500 11.5px/1.3 var(--font-mono); color: var(--slate-500); white-space: nowrap; }
+.label .domain { display: inline-block; min-width: 15ch; color: var(--slate-700); }
+.label-apex { top: 27.4%; }
+.label-band { top: 40%; }
+.label-base { top: 70%; }
+@media (max-width: 479px) { .label span { display: none; } .label { left: 62%; right: 4px; } }
+
+.stage-code { border-top: 1px solid var(--border); background: var(--code-bg); }
+.stage-code .code-tabs { background: var(--white); }
+.stage-code pre { padding: 14px 18px 16px; font-size: 13px; }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; background: var(--client); box-shadow: inset 0 0 0 1px rgba(15,23,42,.15); transition: background-color .45s; }
+
+/* Temple parts */
+.stage { --client: var(--client-rose); }
+.apex-fill { fill: var(--client); transition: fill .55s ease; }
+.apex-shade { fill: var(--client); transition: fill .55s ease; filter: brightness(.82); }
+.label-apex i { background: var(--client); transition: background-color .55s ease; }
+
+/* ---------- Animation ---------- */
+.part { transform-box: fill-box; }
+.anim .l-base   { animation: rise .7s cubic-bezier(.2,.8,.2,1) .15s both; }
+.anim .col      { transform-origin: 50% 100%; animation: grow .5s cubic-bezier(.2,.8,.2,1) both; }
+.anim .col:nth-child(1) { animation-delay: .45s; }
+.anim .col:nth-child(2) { animation-delay: .53s; }
+.anim .col:nth-child(3) { animation-delay: .61s; }
+.anim .col:nth-child(4) { animation-delay: .69s; }
+.anim .l-band   { animation: slide .6s cubic-bezier(.3,1.35,.5,1) 1.15s both; }
+.anim .l-apex   { animation: drop .65s cubic-bezier(.3,1.3,.5,1) 1.65s both; }
+.anim .lock     { animation: lock .7s ease-out 2.2s both; }
+.anim .shadow   { animation: fade .8s ease .1s both; }
+.anim .lead-base { animation: draw .4s ease .95s both; }
+.anim .lead-band { animation: draw .4s ease 1.6s both; }
+.anim .lead-apex { animation: draw .4s ease 2.15s both; }
+.anim .label-base { animation: label .45s ease 1.05s both; }
+.anim .label-band { animation: label .45s ease 1.7s both; }
+.anim .label-apex { animation: label .45s ease 2.25s both; }
+@keyframes rise  { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes grow  { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
+@keyframes slide { from { opacity: 0; transform: translateX(-90px); } to { opacity: 1; transform: none; } }
+@keyframes drop  { from { opacity: 0; transform: translateY(-70px); } to { opacity: 1; transform: none; } }
+@keyframes lock  { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw  { from { stroke-dashoffset: 60; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes label { from { opacity: 0; transform: translate(-8px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+.lock { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .anim .part, .anim .col, .anim .label, .anim .lead-line, .anim .shadow { animation: none !important; }
+  .apex-fill, .apex-shade, .swatch, .label-apex i { transition: none !important; }
+}
+
+/* ---------- Sections ---------- */
+section { scroll-margin-top: 72px; }
+.section { padding: 88px 0; }
+@media (min-width: 1024px) { .section { padding: 112px 0; } }
+.section-alt { background: var(--slate-50); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--sky-700); letter-spacing: -0.005em; margin: 0 0 12px; }
+.h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; max-width: 22ch; }
+.section-intro { margin: 18px 0 0; font-size: 1.075rem; color: var(--muted); max-width: 40em; }
+.section-head { margin-bottom: 48px; }
+
+/* Problem */
+.problem-grid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .problem-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; } }
+.problem-points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.problem-points li { display: flex; gap: 12px; color: var(--slate-700); }
+.problem-points svg { width: 20px; height: 20px; flex: none; margin-top: 3px; color: var(--client-rose); }
+.repos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.repo { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.repo-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 600 12.5px/1.2 var(--font-mono); color: var(--slate-700); background: var(--slate-50); }
+.repo-head svg { width: 14px; height: 14px; color: var(--slate-400); }
+.repo ul { list-style: none; margin: 0; padding: 8px 0; }
+.repo li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 14px; font: 500 12.5px/1.4 var(--font-mono); color: var(--slate-600); }
+.tag { font: 600 10.5px/1 var(--font-sans); padding: 4px 6px; border-radius: 5px; letter-spacing: .01em; white-space: nowrap; }
+.tag-edit { color: #9a3412; background: #ffedd5; }
+.tag-old { color: #9f1239; background: #ffe4e6; }
+.tag-ok { color: var(--slate-600); background: var(--slate-100); }
+.repo-note { margin: 16px 0 0; font-size: 14px; color: var(--slate-500); text-align: center; }
+
+/* How it works */
+.how-grid { display: grid; gap: 40px; }
+@media (min-width: 1024px) { .how-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 56px; align-items: start; } .layer-cards { position: sticky; top: 96px; } }
+.layer-cards { display: grid; gap: 16px; position: relative; }
+.layer-card { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 22px 20px; box-shadow: var(--shadow); }
+.layer-card::before { content: ""; position: absolute; left: -1px; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0; }
+.layer-card.theme::before { background: linear-gradient(var(--sky-500), var(--cyan-400)); }
+.layer-card.plugin::before { background: linear-gradient(var(--indigo-500), var(--indigo-700)); }
+.layer-card h3 { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: -0.02em; font-weight: 700; }
+.layer-card .count { margin-left: auto; font: 600 11.5px/1 var(--font-mono); padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+.layer-card.theme .count { color: var(--sky-700); background: var(--sky-50); }
+.layer-card.plugin .count { color: var(--indigo-700); background: var(--indigo-50); }
+.layer-card p { margin: 8px 0 12px; color: var(--muted); font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.chips li { font: 500 12.5px/1 var(--font-mono); padding: 6px 8px; border-radius: 6px; background: var(--slate-50); border: 1px solid var(--border); color: var(--slate-700); }
+.stack-arrow { display: flex; align-items: center; gap: 10px; padding-left: 22px; font-size: 13px; color: var(--slate-500); font-weight: 500; }
+.stack-arrow svg { width: 16px; height: 16px; color: var(--slate-400); }
+
+/* Code panels */
+.code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
+.code-tabs { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--slate-100); min-height: 42px; }
+.dots { display: flex; gap: 6px; align-items: center; padding: 0 14px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--slate-300); display: block; }
+.code-tabs [role="tab"], .code-tabs .file {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0 14px;
+  border: 0; border-right: 1px solid var(--border); background: transparent; cursor: pointer;
+  font: 500 12.5px/1 var(--font-mono); color: var(--slate-600); position: relative; white-space: nowrap;
+}
+.code-tabs .file { cursor: default; color: var(--slate-700); background: var(--code-bg); border-left: 1px solid var(--border); margin-bottom: -1px; }
+.code-tabs [role="tab"][aria-selected="true"] { background: var(--code-bg); color: var(--slate-900); margin-bottom: -1px; border-left: 1px solid var(--border); }
+.code-tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--sky-500), var(--indigo-500)); }
+.code-tabs [role="tab"]:hover { color: var(--slate-900); }
+.code-tabs svg { width: 13px; height: 13px; }
+.code-body { display: grid; }
+.code-body > [role="tabpanel"] { grid-area: 1 / 1; }
+.code-body > [role="tabpanel"][hidden] { display: block; visibility: hidden; }
+pre { margin: 0; padding: 20px 22px; overflow-x: auto; font-size: 13px; line-height: 1.7; color: var(--slate-700); tab-size: 2; }
+.k { color: var(--code-key); }
+.s { color: var(--code-str); }
+.n { color: var(--code-num); }
+.w { color: var(--code-kw); font-weight: 500; }
+.p { color: var(--code-pun); }
+.c { color: var(--code-com); font-style: italic; }
+.prompt { color: var(--sky-700); user-select: none; }
+.cmds { border-top: 1px solid var(--border); background: var(--white); }
+.cmds pre { padding: 16px 22px; }
+
+/* Features */
+.features { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .features { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .features { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.feature { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; transition: border-color .2s, box-shadow .2s; }
+.feature:hover { border-color: var(--slate-300); box-shadow: var(--shadow); }
+.icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--white); background: linear-gradient(135deg, var(--sky-500), var(--indigo-600)); box-shadow: 0 4px 10px -2px rgba(79,70,229,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.icon svg { width: 20px; height: 20px; }
+.feature h3 { margin-top: 18px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.feature p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.feature code { font-size: 13px; color: var(--slate-900); background: var(--slate-100); padding: 1px 5px; border-radius: 4px; }
+
+/* Steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: step; }
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+.step { position: relative; display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow); }
+.step-num { display: inline-flex; align-items: center; gap: 10px; font: 600 12px/1 var(--font-mono); color: var(--indigo-600); }
+.step-num::after { content: ""; height: 1px; width: 40px; background: linear-gradient(90deg, var(--indigo-200), transparent); }
+.step h3 { margin-top: 14px; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+.step p { margin: 6px 0 18px; color: var(--muted); font-size: 15px; }
+.snip { margin-top: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--code-bg); overflow: hidden; }
+.snip-head { padding: 7px 12px; border-bottom: 1px solid var(--border); font: 500 11.5px/1.2 var(--font-mono); color: var(--slate-600); background: var(--slate-100); }
+.snip pre { padding: 12px; font-size: 12px; line-height: 1.65; }
+.ui-row { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--white); }
+.ui-row + .ui-row { border-top: 1px solid var(--border); }
+.ui-logo { width: 28px; height: 28px; flex: none; }
+.ui-text { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--slate-600); }
+.ui-text b { display: block; color: var(--slate-900); font-weight: 600; font-size: 13px; }
+.ui-btn { font: 600 12px/1 var(--font-sans); padding: 7px 10px; border-radius: 6px; background: var(--sky-50); color: var(--sky-700); border: 1px solid var(--sky-100); white-space: nowrap; }
+.ui-check { width: 18px; height: 18px; flex: none; color: var(--client-emerald); }
+
+/* Open source strip */
+.oss { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--border); background: linear-gradient(120deg, var(--sky-50), var(--white) 45%, var(--indigo-50)); padding: 40px 24px; }
+@media (min-width: 768px) { .oss { padding: 48px; } }
+.oss-grid { display: grid; gap: 32px; }
+@media (min-width: 1024px) { .oss-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 48px; } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 16px; }
+.stat b { display: block; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+.stat span { display: block; margin-top: 8px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.reqs { list-style: none; padding: 0; margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.reqs li { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--font-mono); padding: 8px 10px; border-radius: 8px; background: var(--white); border: 1px solid var(--border); color: var(--slate-700); }
+.reqs svg { width: 14px; height: 14px; color: var(--sky-600); }
+
+/* Final CTA */
+.final { position: relative; overflow: hidden; text-align: center; padding: 96px 0; }
+.final::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(15,23,42,.13) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%);
+          mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%);
+}
+.final .wrap { position: relative; }
+.final .mark { width: 64px; height: 64px; margin: 0 auto 24px; filter: drop-shadow(0 10px 18px rgba(79,70,229,.25)); }
+.final .h2 { margin: 0 auto; max-width: 18ch; }
+.final .section-intro { margin-left: auto; margin-right: auto; }
+.final .cta-row { justify-content: center; }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--border); padding: 48px 0 40px; font-size: 14px; color: var(--muted); }
+.footer-grid { display: grid; gap: 32px; }
+@media (min-width: 768px) { .footer-grid { grid-template-columns: 1.6fr 1fr 1fr; } }
+.footer-grid h2 { font-size: 13px; font-weight: 600; color: var(--slate-900); margin-bottom: 12px; }
+.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.footer-grid a { text-decoration: none; color: var(--slate-600); }
+.footer-grid a:hover { color: var(--slate-900); text-decoration: underline; }
+.footer-legal { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--slate-500); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Logo mark, reused -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg-apex" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 32 32">
+      <path d="M3 11.2 16 3.2l13 8z" fill="url(#lg-apex)"/>
+      <rect x="3" y="12.8" width="26" height="2.6" rx=".9" fill="#0ea5e9"/>
+      <rect x="5.5" y="17" width="4" height="8" rx="1" fill="#6366f1"/>
+      <rect x="14" y="17" width="4" height="8" rx="1" fill="#6366f1"/>
+      <rect x="22.5" y="17" width="4" height="8" rx="1" fill="#6366f1"/>
+      <rect x="2" y="26.6" width="28" height="3" rx="1" fill="#4338ca"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Pediment home">
+      <svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+      Pediment
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="https://github.com/Bergert-Digital/Pediment">GitHub</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Bergert-Digital/Pediment">Get started</a>
+      <details class="menu">
+        <summary aria-label="Open menu">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></svg>
+        </summary>
+        <nav class="menu-panel" aria-label="Main (mobile)">
+          <a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a>
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="https://github.com/Bergert-Digital/Pediment">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <a class="pill" href="https://github.com/Bergert-Digital/Pediment"><b>Open source</b> WordPress framework<span class="pill-more"> for agencies</span></a>
+        <h1 id="hero-title">One base for <span class="grad">every client site.</span></h1>
+        <p class="lead">Pediment puts the design system, templates and site machinery into <strong>one WordPress plugin</strong>. Each client gets a small block theme with only their brand. Fix a block once, and every site gets the fix.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            Get started
+          </a>
+          <a class="btn btn-secondary" href="#how">How it works</a>
+        </div>
+        <p class="start-line"><code><span>&gt;</span>/pediment:start</code> Scaffold a client site from Claude Code.</p>
+      </div>
+
+      <figure class="stage anim" aria-labelledby="stage-cap" style="margin:0">
+        <figcaption id="stage-cap" class="sr-only">Illustration: a temple front. The Pediment plugin is the base and the columns. The client theme is a thin band on top of them. The client's site is the triangle on top, and it changes colour for each client while the base stays the same.</figcaption>
+        <div class="stage-bar">
+          <span class="stage-title">One base, many clients</span>
+          <div class="clients" aria-label="Example client">
+            <button type="button" data-client="0" aria-pressed="true"><i style="background:var(--client-rose)"></i>Bakery</button>
+            <button type="button" data-client="1" aria-pressed="false"><i style="background:var(--client-emerald)"></i>Dental</button>
+            <button type="button" data-client="2" aria-pressed="false"><i style="background:var(--client-amber)"></i>Law firm</button>
+          </div>
+        </div>
+        <div class="temple">
+          <svg viewBox="0 0 560 380" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="g-band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+              <linearGradient id="g-slab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+              <linearGradient id="g-slab2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+              <linearGradient id="g-col" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef2ff"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d2fe"/></linearGradient>
+              <linearGradient id="g-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            </defs>
+
+            <!-- floor shadow -->
+            <ellipse class="shadow" cx="170" cy="352" rx="176" ry="10" fill="#0f172a" fill-opacity=".08"/>
+
+            <!-- leader lines -->
+            <g fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3">
+              <path class="lead-line lead-apex" d="M266 104H344"/>
+              <path class="lead-line lead-band" d="M322 152H344"/>
+              <path class="lead-line lead-base" d="M302 266H344"/>
+            </g>
+            <g fill="#94a3b8">
+              <circle class="lead-line lead-apex" cx="346" cy="104" r="2.5"/><circle class="lead-line lead-band" cx="346" cy="152" r="2.5"/><circle class="lead-line lead-base" cx="346" cy="266" r="2.5"/>
+            </g>
+
+            <!-- Layer 1: Pediment plugin (base + columns) -->
+            <g class="part l-base">
+              <rect x="4" y="322" width="332" height="22" rx="4" fill="url(#g-slab2)"/>
+              <rect x="16" y="298" width="308" height="20" rx="3.5" fill="url(#g-slab)"/>
+              <rect x="16" y="298" width="308" height="6" rx="3" fill="url(#g-gloss)"/>
+              <g>
+                <g class="col part">
+                  <rect x="39" y="174" width="42" height="9" rx="2.5" fill="#a5b4fc"/>
+                  <rect x="43" y="185" width="34" height="109" rx="3" fill="url(#g-col)" stroke="#a5b4fc"/>
+                  <path d="M54 190v98M60 190v98M66 190v98" stroke="#c7d2fe" stroke-width="1.2"/>
+                </g>
+                <g class="col part">
+                  <rect x="112" y="174" width="42" height="9" rx="2.5" fill="#a5b4fc"/>
+                  <rect x="116" y="185" width="34" height="109" rx="3" fill="url(#g-col)" stroke="#a5b4fc"/>
+                  <path d="M127 190v98M133 190v98M139 190v98" stroke="#c7d2fe" stroke-width="1.2"/>
+                </g>
+                <g class="col part">
+                  <rect x="186" y="174" width="42" height="9" rx="2.5" fill="#a5b4fc"/>
+                  <rect x="190" y="185" width="34" height="109" rx="3" fill="url(#g-col)" stroke="#a5b4fc"/>
+                  <path d="M201 190v98M207 190v98M213 190v98" stroke="#c7d2fe" stroke-width="1.2"/>
+                </g>
+                <g class="col part">
+                  <rect x="259" y="174" width="42" height="9" rx="2.5" fill="#a5b4fc"/>
+                  <rect x="263" y="185" width="34" height="109" rx="3" fill="url(#g-col)" stroke="#a5b4fc"/>
+                  <path d="M274 190v98M280 190v98M286 190v98" stroke="#c7d2fe" stroke-width="1.2"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- Layer 2: Client theme (band) -->
+            <g class="part l-band">
+              <rect x="24" y="142" width="292" height="24" rx="4" fill="url(#g-band)"/>
+              <rect x="24" y="142" width="292" height="8" rx="4" fill="url(#g-gloss)"/>
+              <g fill="#ffffff" opacity=".55">
+                <rect x="40" y="157" width="10" height="4" rx="1"/><rect x="62" y="157" width="10" height="4" rx="1"/><rect x="84" y="157" width="10" height="4" rx="1"/><rect x="106" y="157" width="10" height="4" rx="1"/><rect x="128" y="157" width="10" height="4" rx="1"/><rect x="150" y="157" width="10" height="4" rx="1"/><rect x="172" y="157" width="10" height="4" rx="1"/><rect x="194" y="157" width="10" height="4" rx="1"/><rect x="216" y="157" width="10" height="4" rx="1"/><rect x="238" y="157" width="10" height="4" rx="1"/><rect x="260" y="157" width="10" height="4" rx="1"/><rect x="282" y="157" width="10" height="4" rx="1"/>
+              </g>
+            </g>
+
+            <!-- Layer 3: Your client's site (apex) -->
+            <g class="part l-apex">
+              <path class="apex-shade" d="M20 134 170 56l150 78z"/>
+              <path class="apex-fill" d="M24 132 170 58l146 74z"/>
+              <path d="M24 132 170 58l146 74z" fill="url(#g-gloss)"/>
+              <path d="M62 123 170 69l108 54z" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="170" cy="105" r="9" fill="#ffffff" fill-opacity=".9"/>
+              <circle cx="170" cy="105" r="4" class="apex-fill"/>
+            </g>
+
+            <!-- lock flash -->
+            <path class="lock" d="M24 132 170 58l146 74z M24 142h292v24H24z" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+
+          <div class="label label-apex" aria-hidden="true"><strong><i></i>Your client's site</strong><span class="domain" data-domain>bakery.example</span></div>
+          <div class="label label-band" aria-hidden="true"><strong><i style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)"></i>Client theme</strong><span>theme.json · seed</span></div>
+          <div class="label label-base" aria-hidden="true"><strong><i style="background:#4f46e5"></i>Pediment plugin</strong><span>blocks · templates</span></div>
+        </div>
+        <div class="stage-code">
+          <div class="code-tabs">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="file">theme.json</span>
+          </div>
+<pre aria-label="theme.json of the selected client"><code><span class="k">"palette"</span><span class="p">: [</span>
+  <span class="p">{</span>
+    <span class="k">"slug"</span><span class="p">:</span> <span class="s">"accent"</span><span class="p">,</span>
+    <span class="k">"color"</span><span class="p">:</span> <span class="s">"<span class="swatch" aria-hidden="true"></span><span class="hex" data-hex>#e11d48</span>"</span>
+  <span class="p">}</span>
+<span class="p">]</span></code></pre>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="section section-alt" id="problem" aria-labelledby="problem-title">
+    <div class="wrap problem-grid">
+      <div>
+        <p class="eyebrow">The problem</p>
+        <h2 class="h2" id="problem-title">Every client site is a copy. Every copy drifts.</h2>
+        <p class="section-intro">Agencies build the same machinery for each client: the hero, the FAQ, the contact form, the deployment. After a few months, no two copies are the same.</p>
+        <ul class="problem-points">
+          <li><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-.9 4h1.8v5H9.1V6Zm0 6.5h1.8v1.8H9.1v-1.8Z"/></svg>A fix is made once per site, or it is forgotten on one.</li>
+          <li><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-.9 4h1.8v5H9.1V6Zm0 6.5h1.8v1.8H9.1v-1.8Z"/></svg>Small edits pile up, and the code bases move apart.</li>
+          <li><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-.9 4h1.8v5H9.1V6Zm0 6.5h1.8v1.8H9.1v-1.8Z"/></svg>Pages and menus live only in the database, not in git.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="repos" aria-label="Example: three client repositories with drifted copies">
+          <div class="repo">
+            <div class="repo-head"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a.5.5 0 0 1-.8.4L11 12.3l-2.2 1.6a.5.5 0 0 1-.6 0L6 12.3l-2.2 1.6a.5.5 0 0 1-.8-.4v-11Z" opacity=".9"/></svg>client-bakery</div>
+            <ul>
+              <li>hero.php <span class="tag tag-ok">copy</span></li>
+              <li>faq.php <span class="tag tag-edit">patched</span></li>
+              <li>contact.php <span class="tag tag-ok">copy</span></li>
+              <li>deploy.yml <span class="tag tag-edit">edited</span></li>
+            </ul>
+          </div>
+          <div class="repo">
+            <div class="repo-head"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a.5.5 0 0 1-.8.4L11 12.3l-2.2 1.6a.5.5 0 0 1-.6 0L6 12.3l-2.2 1.6a.5.5 0 0 1-.8-.4v-11Z" opacity=".9"/></svg>client-dental</div>
+            <ul>
+              <li>hero.php <span class="tag tag-edit">edited</span></li>
+              <li>faq.php <span class="tag tag-old">no fix</span></li>
+              <li>contact.php <span class="tag tag-old">old</span></li>
+              <li>deploy.yml <span class="tag tag-ok">copy</span></li>
+            </ul>
+          </div>
+          <div class="repo">
+            <div class="repo-head"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a.5.5 0 0 1-.8.4L11 12.3l-2.2 1.6a.5.5 0 0 1-.6 0L6 12.3l-2.2 1.6a.5.5 0 0 1-.8-.4v-11Z" opacity=".9"/></svg>client-lawfirm</div>
+            <ul>
+              <li>hero.php <span class="tag tag-ok">copy</span></li>
+              <li>faq.php <span class="tag tag-edit">patched</span></li>
+              <li>contact.php <span class="tag tag-edit">forked</span></li>
+              <li>deploy.yml <span class="tag tag-old">old</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="repo-note">The same FAQ fix, made by hand in each repo. One of them still waits.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 class="h2" id="how-title">The machinery lives in one plugin. The brand lives in the theme.</h2>
+        <p class="section-intro">You maintain the plugin in one place. Each client site has a standalone block theme that holds only what makes it that client. There is no build step.</p>
+      </div>
+      <div class="how-grid">
+        <div class="layer-cards">
+          <article class="layer-card theme">
+            <h3>Client theme <span class="count">one per client</span></h3>
+            <p>Brand tokens, content patterns and a seed manifest. Small enough to read in one sitting.</p>
+            <ul class="chips"><li>theme.json</li><li>patterns/</li><li>seed/manifest.php</li></ul>
+          </article>
+          <div class="stack-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg>sits on top of</div>
+          <article class="layer-card plugin">
+            <h3>Pediment plugin <span class="count">one for all sites</span></h3>
+            <p>The design system, templates, patterns and design tokens. Fixes reach every site through normal WordPress updates.</p>
+            <ul class="chips"><li>cards</li><li>panels</li><li>stats</li><li>steps</li><li>FAQs</li><li>forms</li><li>templates</li><li>MCP tools</li></ul>
+          </article>
+        </div>
+
+        <div class="code">
+          <div class="code-tabs" role="tablist" aria-label="Client theme files">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <button role="tab" id="tab-manifest" aria-controls="panel-manifest" aria-selected="true" tabindex="0">seed/manifest.php</button>
+            <button role="tab" id="tab-theme" aria-controls="panel-theme" aria-selected="false" tabindex="-1">theme.json</button>
+          </div>
+          <div class="code-body">
+            <div role="tabpanel" id="panel-manifest" aria-labelledby="tab-manifest" tabindex="0">
+<pre><code><span class="w">&lt;?php</span>
+<span class="w">return</span> <span class="w">array</span><span class="p">(</span>
+  <span class="s">'version'</span> <span class="p">=&gt;</span> <span class="n">1</span><span class="p">,</span>
+  <span class="s">'pages'</span>   <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span>
+    <span class="s">'home'</span>     <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span>
+      <span class="k">'title'</span>      <span class="p">=&gt;</span> <span class="s">'Home'</span><span class="p">,</span>
+      <span class="k">'pattern'</span>    <span class="p">=&gt;</span> <span class="s">'pediment-website/home'</span><span class="p">,</span>
+      <span class="k">'front_page'</span> <span class="p">=&gt;</span> <span class="w">true</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s">'features'</span> <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span> <span class="k">'title'</span> <span class="p">=&gt;</span> <span class="s">'Features'</span><span class="p">,</span> <span class="c">/* … */</span> <span class="p">),</span>
+    <span class="s">'contact'</span>  <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span> <span class="k">'title'</span> <span class="p">=&gt;</span> <span class="s">'Contact'</span><span class="p">,</span> <span class="c">/* … */</span> <span class="p">),</span>
+  <span class="p">),</span>
+  <span class="s">'navs'</span>    <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span>
+    <span class="s">'primary'</span> <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span>
+      <span class="k">'title'</span> <span class="p">=&gt;</span> <span class="s">'Header Navigation'</span><span class="p">,</span>
+      <span class="k">'items'</span> <span class="p">=&gt;</span> <span class="w">array</span><span class="p">(</span>
+        <span class="w">array</span><span class="p">(</span> <span class="k">'entry'</span> <span class="p">=&gt;</span> <span class="s">'features'</span> <span class="p">),</span>
+        <span class="w">array</span><span class="p">(</span> <span class="k">'entry'</span> <span class="p">=&gt;</span> <span class="s">'contact'</span> <span class="p">),</span>
+      <span class="p">),</span>
+    <span class="p">),</span>
+  <span class="p">),</span>
+<span class="p">);</span></code></pre>
+            </div>
+            <div role="tabpanel" id="panel-theme" aria-labelledby="tab-theme" tabindex="0" hidden>
+<pre><code><span class="p">{</span>
+  <span class="k">"$schema"</span><span class="p">:</span> <span class="s">"https://schemas.wp.org/trunk/theme.json"</span><span class="p">,</span>
+  <span class="k">"version"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span>
+  <span class="k">"settings"</span><span class="p">: {</span>
+    <span class="k">"color"</span><span class="p">: {</span>
+      <span class="k">"palette"</span><span class="p">: [</span>
+        <span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"accent"</span><span class="p">,</span> <span class="k">"name"</span><span class="p">:</span> <span class="s">"Accent"</span><span class="p">,</span> <span class="k">"color"</span><span class="p">:</span> <span class="s">"#e11d48"</span> <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">},</span>
+    <span class="k">"typography"</span><span class="p">: {</span>
+      <span class="k">"fontFamilies"</span><span class="p">: [</span>
+        <span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"body"</span><span class="p">,</span> <span class="k">"fontFamily"</span><span class="p">:</span> <span class="s">"Inter, sans-serif"</span> <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c">// That is the whole brand. Everything else comes from the plugin.</span></code></pre>
+            </div>
+          </div>
+          <div class="cmds">
+<pre aria-label="Seed commands"><code><span class="c"># dry run: show what would be created</span>
+<span class="prompt">$ </span>npm run seed:plan
+<span class="c"># create only what is missing</span>
+<span class="prompt">$ </span>npm run seed
+<span class="c"># bring live editor changes back into git</span>
+<span class="prompt">$ </span>npm run adopt -- home</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section section-alt" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2 class="h2" id="features-title">Everything a client site needs, maintained once.</h2>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.5"/></svg></div>
+          <h3>Design system</h3>
+          <p>Cards, panels, stats, steps, FAQs and forms. Every block reads its colours and type from design tokens.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V9"/><path d="M10 9c0-3 2-5 6-5 0 3.5-2 5-6 5Z"/><path d="M10 11c0-2.5-1.7-4-5-4 0 2.8 1.7 4 5 4Z"/><path d="M5 17h10"/></svg></div>
+          <h3>Seeding</h3>
+          <p>Declare pages, menus and languages in <code>seed/manifest.php</code>. The seed creates only what is missing. It never overwrites an editor's work.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="4.5" r="2"/><circle cx="6" cy="15.5" r="2"/><circle cx="14" cy="8" r="2"/><path d="M6 6.5v7M14 10c0 2.5-3 3-8 3.5"/></svg></div>
+          <h3>Git workflow</h3>
+          <p>Site structure lives in git, so you review it like code. <code>npm run adopt</code> brings live editor changes back into the repo.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3v3.5H13"/></svg></div>
+          <h3>Updates</h3>
+          <p>Fix a block once, in the plugin. Every client site gets the fix through a normal WordPress update.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="13" height="10" rx="3"/><path d="M10 6V3.5"/><circle cx="10" cy="3" r=".8" fill="currentColor"/><path d="M7.5 10.5v1M12.5 10.5v1"/></svg></div>
+          <h3>AI agents (MCP)</h3>
+          <p>9 MCP tools let AI agents read the design vocabulary and build pages. The plugin rejects any write that breaks a content or design rule.</p>
+        </article>
+        <article class="feature">
+          <div class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5Z"/></svg></div>
+          <h3>Multilingual</h3>
+          <p>Declare languages in the manifest, and Polylang handles translations. Editors keep the core block editor.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORKFLOW ============ -->
+  <section class="section" id="workflow" aria-labelledby="workflow-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Workflow</p>
+        <h2 class="h2" id="workflow-title">From empty repo to live site in four steps.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">01</span>
+          <h3>Scaffold</h3>
+          <p>One command creates the client theme repo, with CI and a local WordPress.</p>
+          <div class="snip">
+            <div class="snip-head">Claude Code</div>
+<pre><code><span class="prompt">&gt; </span>/pediment:start
+<span class="c">✓ theme repo</span>
+<span class="c">✓ CI workflow</span>
+<span class="c">✓ local WordPress (wp-env)</span></code></pre>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">02</span>
+          <h3>Brand</h3>
+          <p>Set the client's colours and fonts as tokens. The blocks pick them up.</p>
+          <div class="snip">
+            <div class="snip-head">theme.json</div>
+<pre><code><span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"accent"</span><span class="p">,</span>
+  <span class="k">"color"</span><span class="p">:</span> <span class="s">"#059669"</span> <span class="p">}</span>
+<span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"body"</span><span class="p">,</span>
+  <span class="k">"fontFamily"</span><span class="p">:</span> <span class="s">"Inter"</span> <span class="p">}</span></code></pre>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">03</span>
+          <h3>Seed</h3>
+          <p>Check the dry run, then create the pages, menus and languages.</p>
+          <div class="snip">
+            <div class="snip-head">Terminal</div>
+<pre><code><span class="prompt">$ </span>npm run seed:plan
+<span class="prompt">$ </span>npm run seed
+<span class="c"># only what is missing</span>
+<span class="c"># editor changes stay</span></code></pre>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">04</span>
+          <h3>Ship</h3>
+          <p>Push to git and deploy. Later fixes arrive as plugin updates.</p>
+          <div class="snip">
+            <div class="snip-head">After launch</div>
+            <div class="ui-row">
+              <svg class="ui-check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm3.7 6.2-4.4 4.6a.8.8 0 0 1-1.1 0L6.3 11a.8.8 0 1 1 1.1-1.1l1.3 1.3 3.9-4.1a.8.8 0 0 1 1.1 1.1Z"/></svg>
+              <div class="ui-text"><b>CI checks passed</b>main · client-dental</div>
+            </div>
+            <div class="ui-row">
+              <svg class="ui-logo" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+              <div class="ui-text"><b>Pediment</b>An update is ready.</div>
+              <span class="ui-btn" aria-hidden="true">Update</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ OPEN SOURCE ============ -->
+  <section class="section" id="open-source" aria-labelledby="oss-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="oss">
+        <div class="oss-grid">
+          <div>
+            <p class="eyebrow">Open source</p>
+            <h2 class="h2" id="oss-title">Plain WordPress, open code.</h2>
+            <p class="section-intro">Pediment is GPL software on GitHub. It runs on a normal WordPress install, and editors use the core block editor.</p>
+            <ul class="reqs">
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>WordPress 6.9+</li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>PHP 8.1+</li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>GPL-2.0-or-later</li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Polylang</li>
+            </ul>
+          </div>
+          <div class="stats">
+            <div class="stat"><b class="grad">1</b><span>plugin for all client sites</span></div>
+            <div class="stat"><b class="grad">0</b><span>build steps in a client theme</span></div>
+            <div class="stat"><b class="grad">9</b><span>MCP tools for AI agents</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final section-alt" aria-labelledby="final-title">
+    <div class="wrap">
+      <svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+      <h2 class="h2" id="final-title">Build your next client site on one base.</h2>
+      <p class="section-intro">Start with one command. Keep every site on the same plugin.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/Bergert-Digital/Pediment#readme">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Pediment home"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>Pediment</a>
+        <p style="margin:12px 0 0;max-width:30em">A WordPress framework for agency client sites. One plugin for the machinery, one small theme per client.</p>
+      </div>
+      <nav aria-labelledby="f-product">
+        <h2 id="f-product">Product</h2>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-source">
+        <h2 id="f-source">Source</h2>
+        <ul>
+          <li><a href="https://github.com/Bergert-Digital/Pediment">GitHub</a></li>
+          <li><a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a></li>
+          <li><a href="https://github.com/Bergert-Digital/Pediment/blob/main/LICENSE">License</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-legal">Pediment is open source under GPL-2.0-or-later.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* Hero: switch the example client. The base stays, the apex changes. */
+  var stage = document.querySelector('.stage');
+  var clients = [
+    { color: 'var(--client-rose)',    hex: '#e11d48', domain: 'bakery.example' },
+    { color: 'var(--client-emerald)', hex: '#059669', domain: 'dental.example' },
+    { color: 'var(--client-amber)',   hex: '#d97706', domain: 'lawfirm.example' }
+  ];
+  var buttons = stage.querySelectorAll('[data-client]');
+  var hexEl = stage.querySelector('[data-hex]');
+  var domainEl = stage.querySelector('[data-domain]');
+  var current = 0, timer = null;
+
+  function show(i) {
+    current = i;
+    stage.style.setProperty('--client', clients[i].color);
+    hexEl.textContent = clients[i].hex;
+    domainEl.textContent = clients[i].domain;
+    buttons.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  }
+  function stop() { if (timer) { clearTimeout(timer); clearInterval(timer); timer = null; } }
+
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { stop(); show(+b.dataset.client); });
+  });
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    /* Assembly ends at 2.3 s. First swap at 2.8 s, then a slow idle swap every 3.2 s. */
+    timer = setTimeout(function () {
+      show(1);
+      timer = setInterval(function () { show((current + 1) % clients.length); }, 3200);
+    }, 2800);
+    stage.addEventListener('pointerenter', stop);
+    stage.addEventListener('focusin', stop);
+  }
+
+  /* How it works: file tabs */
+  var tabs = document.querySelectorAll('.code [role="tab"]');
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next); next.focus(); e.preventDefault();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

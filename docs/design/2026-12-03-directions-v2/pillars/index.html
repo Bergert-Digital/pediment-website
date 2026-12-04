@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pediment: one plugin for every client site</title>
+<meta name="description" content="Pediment is a WordPress framework for agency client sites. One plugin holds the design system, forms, seeding and updates. Each client site is a small block theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@property --brand {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0D9488;
+}
+
+:root {
+  /* Surfaces */
+  --white: #FFFFFF;
+  --surface: #F6F9FC;      /* Cloud */
+  --surface-tint: #F1F0FF; /* Lilac mist */
+  --line: #E3E8EF;         /* Hairline */
+  --line-strong: #CBD5E1;  /* Rule */
+
+  /* Text */
+  --ink: #0A2540;          /* Deep navy: headlines */
+  --body: #425466;         /* Slate: body text, 7.4:1 on white */
+  --muted: #5B6B7F;        /* Steel: captions, 5.4:1 on white */
+
+  /* Accent */
+  --indigo: #4F46E5;       /* Indigo: buttons and links, 6.3:1 with white */
+  --indigo-deep: #3730A3;  /* Hover */
+  --violet: #7C3AED;
+  --orchid: #C056E0;
+  --coral: #FF7A59;
+  --amber: #FFB547;
+
+  /* The one vivid gradient */
+  --grad: linear-gradient(115deg, #4F46E5 0%, #7C3AED 32%, #C056E0 58%, #FF7A59 84%, #FFB547 100%);
+  --grad-mesh:
+    radial-gradient(60% 55% at 18% 22%, rgba(99,102,241,.95) 0%, rgba(99,102,241,0) 70%),
+    radial-gradient(55% 50% at 88% 12%, rgba(255,122,89,.95) 0%, rgba(255,122,89,0) 70%),
+    radial-gradient(50% 45% at 78% 86%, rgba(255,181,71,.9) 0%, rgba(255,181,71,0) 70%),
+    radial-gradient(55% 55% at 30% 92%, rgba(192,86,224,.9) 0%, rgba(192,86,224,0) 70%),
+    linear-gradient(135deg, #5B4CF0 0%, #8B3FE0 50%, #F06A7A 100%);
+
+  /* Status */
+  --ok: #047857;
+  --warn: #B45309;
+  --bad: #B91C1C;
+
+  /* Code */
+  --code-bg: #FBFCFE;
+  --code-bar: #F3F5F9;
+  --code-key: #4338CA;
+  --code-str: #0F766E;
+  --code-num: #C2410C;
+  --code-kw: #7C3AED;
+  --code-com: #64748B;
+  --code-punc: #475569;
+
+  /* Type */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Shape */
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(10,37,64,.06), 0 2px 6px rgba(10,37,64,.05);
+  --shadow: 0 2px 4px rgba(10,37,64,.04), 0 12px 32px -8px rgba(10,37,64,.16);
+  --shadow-lg: 0 4px 8px rgba(10,37,64,.04), 0 30px 60px -12px rgba(50,50,93,.25), 0 18px 36px -18px rgba(0,0,0,.2);
+
+  --gutter: 16px;
+  --maxw: 1200px;
+}
+
+@media (min-width: 600px) { :root { --gutter: 32px; } }
+@media (min-width: 1200px) { :root { --gutter: 40px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--body);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: var(--indigo); text-decoration: none; }
+a:hover { color: var(--indigo-deep); }
+:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { color: var(--ink); margin: 0; letter-spacing: -0.03em; line-height: 1.08; font-weight: 700; }
+p { margin: 0; }
+code, pre, .mono, .float, .snip, .detail, .req, .chip.mono { font-family: var(--font-mono); font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
+
+.container { width: 100%; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 16px; top: -48px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
+.skip:focus { top: 12px; color: #fff; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px;
+  font: 600 15px/1 var(--font-sans); letter-spacing: -0.005em;
+  border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, color .15s, box-shadow .15s, transform .15s;
+}
+.btn svg { width: 14px; height: 14px; transition: transform .15s; }
+.btn:hover svg { transform: translateX(2px); }
+.btn-primary { background: var(--indigo); color: #fff; box-shadow: 0 6px 16px -6px rgba(79,70,229,.6); }
+.btn-primary:hover { background: var(--indigo-deep); color: #fff; }
+.btn-secondary { background: var(--white); color: var(--ink); border-color: var(--line-strong); }
+.btn-secondary:hover { color: var(--ink); border-color: var(--ink); }
+.btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner { display: flex; align-items: center; height: 64px; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 19px; letter-spacing: -0.03em; }
+.brand:hover { color: var(--ink); }
+.brand svg { width: 30px; height: 30px; }
+.nav { display: flex; gap: 4px; margin-left: 12px; }
+.nav a { color: var(--ink); font-size: 15px; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
+.nav a:hover { background: var(--surface); color: var(--ink); }
+.header-cta { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.menu { position: relative; display: none; }
+.menu summary {
+  list-style: none; cursor: pointer; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; color: var(--ink); border: 1px solid var(--line);
+}
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary svg { width: 18px; height: 18px; }
+.menu-panel {
+  position: absolute; right: 0; top: 48px; width: 220px; padding: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg);
+  display: grid;
+}
+.menu-panel a { color: var(--ink); padding: 10px 12px; border-radius: 8px; font-weight: 500; }
+.menu-panel a:hover { background: var(--surface); }
+@media (max-width: 859px) {
+  .nav { display: none; }
+  .menu { display: block; }
+}
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; padding: 72px 0 88px; isolation: isolate; }
+.hero-band {
+  position: absolute; inset: 0; z-index: -1;
+  background: var(--grad-mesh);
+  clip-path: polygon(55% 0, 100% 0, 100% 86%, 38% 100%);
+}
+.hero-band::after { /* soft grain of light */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%);
+}
+.hero-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 40px; align-items: center; }
+.eyebrow-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 5px 14px 5px 6px; border-radius: 999px;
+  background: var(--surface-tint); color: var(--indigo-deep);
+  font-size: 14px; font-weight: 600; margin-bottom: 24px;
+}
+.eyebrow-pill .tag { background: var(--indigo); color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 12px; letter-spacing: .02em; }
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+.hero h1 .grad-text {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* fallback colour for forced-colours or no clip support */
+}
+@media (forced-colors: active) { .hero h1 .grad-text { color: CanvasText; background: none; } }
+.lede { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.55; margin-top: 24px; max-width: 34rem; color: var(--body); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.hero-cmd {
+  margin-top: 28px; display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 14px; color: var(--muted);
+}
+.hero-cmd code {
+  font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  padding: 6px 12px; border-radius: 8px;
+}
+.hero-cmd code b { color: var(--violet); font-weight: 500; }
+
+.hero-visual { position: relative; z-index: 0; }
+.scene-wrap {
+  position: relative; width: 100%; max-width: 620px; margin: 0 auto;
+  aspect-ratio: 560 / 500; container-type: inline-size;
+  --brand: #0D9488;
+  transition: --brand .6s ease;
+}
+.scene { width: 100%; height: 100%; overflow: visible; }
+
+/* Floating product cards around the scene */
+.float {
+  position: absolute; background: rgba(255,255,255,.97); border-radius: 12px;
+  box-shadow: var(--shadow-lg); font-family: var(--font-mono);
+  font-size: clamp(9px, 2.05cqw, 12.5px); line-height: 1.6; color: var(--ink);
+  overflow: hidden;
+}
+.float-bar {
+  display: flex; align-items: center; gap: .6em; padding: .55em .9em;
+  background: var(--code-bar); border-bottom: 1px solid var(--line); color: var(--muted); font-size: .92em;
+}
+.float-bar i { width: .6em; height: .6em; border-radius: 50%; background: var(--line-strong); display: inline-block; }
+.float-body { padding: .75em 1em .85em; white-space: nowrap; }
+.float-theme { left: -9%; top: 1%; width: 37%; }
+.float-seed { right: -8%; top: -5%; width: 33%; }
+.swatch { display: inline-block; width: .95em; height: .95em; border-radius: 3px; background: var(--brand); vertical-align: -.12em; margin-right: .35em; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.k { color: var(--code-key); } .s { color: var(--code-str); } .n { color: var(--code-num); }
+.kw { color: var(--code-kw); } .c { color: var(--code-com); } .p { color: var(--code-punc); }
+.okc { color: var(--ok); } .badc { color: var(--bad); } .warnc { color: var(--warn); }
+
+/* Scene animation */
+.a-platform, .a-shadow, .a-pillar, .a-chip, .a-entab, .a-pediment, .a-logo, .float {
+  animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.8,.2,1);
+}
+.a-shadow { animation: fadeIn .8s .1s both; }
+.a-platform { animation: rise .7s .05s both; }
+.a-pillar {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: grow .75s cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(.45s + var(--i) * .16s);
+}
+.a-chip { animation: chipIn .45s both; animation-delay: calc(.75s + var(--i) * .16s); }
+.a-entab { animation: dropShort .55s cubic-bezier(.2,.9,.3,1.05) 1.55s both; }
+.a-pediment { animation: dropLong .8s cubic-bezier(.34,1.45,.64,1) 1.95s both; }
+.a-logo { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .5s cubic-bezier(.34,1.56,.64,1) 2.6s both; }
+.float-theme { animation: floatIn .6s 2.75s both; }
+.float-seed { animation: floatIn .6s 2.95s both; }
+.a-glint { animation: glint 6s ease-in-out 4s infinite; transform-box: fill-box; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleY(0); opacity: 0; } 30% { opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes chipIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes dropShort { from { opacity: 0; transform: translateY(-36px); } to { opacity: 1; transform: none; } }
+@keyframes dropLong { from { opacity: 0; transform: translateY(-110px); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes floatIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes glint { 0%, 70% { opacity: 0; transform: translateX(-30px); } 80% { opacity: .9; } 100% { opacity: 0; transform: translateX(30px); } }
+
+.brand-swap { transition: opacity .3s ease; }
+.float.is-done { animation: none; }
+.brand-swap.is-out { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .a-platform, .a-shadow, .a-pillar, .a-chip, .a-entab, .a-pediment, .a-logo, .float, .a-glint { animation: none !important; }
+  .a-glint { opacity: 0; }
+  .scene-wrap, .brand-swap { transition: none; }
+}
+
+@media (max-width: 959px) {
+  .hero { padding: 48px 0 56px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 72px; }
+  .hero-band { display: none; }
+  .hero-visual::before {
+    content: ""; position: absolute; z-index: -1;
+    inset: -56px calc(-1 * var(--gutter)) -56px;
+    background: var(--grad-mesh);
+    clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
+  }
+  .hero-visual { padding-top: 24px; }
+  .hero { padding-bottom: 56px; }
+}
+@media (max-width: 599px) {
+  .float { display: none; }
+  .hero h1 { font-size: 2.6rem; }
+  .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .eyebrow-pill { font-size: 13px; white-space: nowrap; gap: 8px; padding-right: 12px; }
+  .eyebrow-pill .tag { font-size: 11.5px; }
+  .hero-grid { gap: 56px; }
+}
+
+/* ---------- Sections ---------- */
+section { scroll-margin-top: 72px; }
+.section { padding: 112px 0; }
+.section-tint { background: var(--surface); }
+.eyebrow {
+  font-size: 15px; font-weight: 600; color: var(--indigo); letter-spacing: -0.005em; margin-bottom: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.eyebrow::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--grad); }
+.h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); letter-spacing: -0.04em; line-height: 1.06; max-width: 22ch; }
+.section-lede { font-size: 1.15rem; margin-top: 18px; max-width: 40rem; }
+@media (max-width: 767px) { .section { padding: 72px 0; } }
+
+/* Problem */
+.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px; }
+.panel h3 { font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+.panel > p { margin-top: 8px; font-size: 15.5px; }
+.site-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+.site-row {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 14px;
+}
+.site-row .dot { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; }
+.site-row .url { font-family: var(--font-mono); font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-row .url small { display: block; font-family: var(--font-sans); color: var(--muted); font-size: 12.5px; }
+.status { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.status-ok { color: var(--ok); background: #E7F6EF; }
+.status-bad { color: var(--bad); background: #FDECEC; }
+.status-warn { color: var(--warn); background: #FDF3E3; }
+.drift .site-row:nth-child(1) { transform: rotate(-.6deg); }
+.drift .site-row:nth-child(2) { transform: translateX(10px) rotate(.8deg); }
+.drift .site-row:nth-child(3) { transform: translateX(-6px) rotate(-1.1deg); }
+.plugin-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; margin-top: 22px;
+  background: var(--surface-tint); border: 1px solid #DCD8FF; font-size: 14px; color: var(--ink); font-weight: 600;
+}
+.plugin-row svg { width: 26px; height: 26px; flex: none; }
+.plugin-row .status { margin-left: auto; }
+.fanout { height: 22px; margin: 2px 0 -12px; }
+@media (max-width: 767px) { .problem-grid { grid-template-columns: 1fr; } }
+
+/* How it works */
+.how-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: start; margin-top: 56px; }
+.stack { display: grid; gap: 14px; }
+.layer {
+  position: relative; border-radius: var(--radius); padding: 22px 24px 22px 76px; background: #fff;
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.layer .icon {
+  position: absolute; left: 22px; top: 22px; width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+}
+.layer .icon svg { width: 20px; height: 20px; }
+.layer h3 { font-size: 18px; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.layer h3 span { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.layer p { font-size: 15px; margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { font-size: 12.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.chip.mono { font-family: var(--font-mono); font-size: 12px; }
+.layer-theme { border-color: #A7E3DB; box-shadow: 0 0 0 4px #E6F7F4, var(--shadow-sm); }
+.layer-theme .icon { background: #0D9488; color: #fff; }
+.layer-plugin { border: 1px solid transparent; background: linear-gradient(#fff,#fff) padding-box, var(--grad) border-box; box-shadow: var(--shadow); }
+.layer-plugin .icon { background: var(--grad); color: #fff; }
+.layer-wp .icon { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.stack-note { font-size: 14px; color: var(--muted); margin-top: 6px; padding-left: 4px; }
+
+/* Code panel */
+.code {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); overflow: hidden; min-width: 0;
+}
+.code-bar { display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--code-bar); border-bottom: 1px solid var(--line); height: 46px; }
+.code-bar .dots { display: flex; gap: 6px; margin-right: 10px; }
+.code-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #D7DDE6; }
+.tab {
+  font: 500 13px/1 var(--font-mono); color: var(--muted); background: transparent; border: 0;
+  height: 46px; padding: 0 12px; cursor: pointer; position: relative;
+}
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--grad); }
+.tab:hover { color: var(--ink); }
+.code-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.code-panels > pre { grid-area: 1 / 1; min-width: 0; }
+.code-panels > pre[hidden] { display: block; visibility: hidden; }
+pre.code-body {
+  margin: 0; padding: 22px 24px 26px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; color: var(--ink);
+  tab-size: 4;
+}
+pre.code-body .ln { display: inline-block; width: 2.2em; color: #A3AEBD; user-select: none; }
+.code-foot { padding: 12px 20px; line-height: 2; border-top: 1px solid var(--line); background: #fff; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+.code-foot code { color: var(--ink); background: var(--surface); padding: 2px 8px; border-radius: 6px; font-size: 13px; }
+@media (max-width: 959px) { .how-grid { grid-template-columns: 1fr; gap: 40px; } }
+@media (max-width: 599px) { pre.code-body { font-size: 12px; padding: 18px 16px 20px; } .layer { padding: 20px 18px 20px 68px; } .layer .icon { left: 18px; } }
+
+/* Features */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 56px; }
+.feature {
+  min-width: 0;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s;
+}
+.feature:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.f-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-tint); color: var(--indigo); margin-bottom: 20px; }
+.f-icon svg { width: 22px; height: 22px; }
+.feature h3 { font-size: 19px; letter-spacing: -0.025em; }
+.feature p { font-size: 15.5px; margin-top: 8px; flex: 1; }
+.feature .detail {
+  margin-top: 20px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 959px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .features { grid-template-columns: 1fr; } .feature { padding: 24px; } }
+
+/* Workflow */
+.steps { list-style: none; padding: 0; margin: 64px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; counter-reset: step; }
+.steps::before {
+  content: ""; position: absolute; left: 22px; right: 22px; top: 21px; height: 2px; border-radius: 2px;
+  background: var(--grad); opacity: .45;
+}
+.step { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.step-num {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 16px/1 var(--font-sans); color: var(--indigo);
+  background: linear-gradient(#fff,#fff) padding-box, var(--grad) border-box; border: 2px solid transparent;
+  box-shadow: 0 0 0 6px var(--surface);
+}
+.step h3 { font-size: 21px; margin-top: 22px; letter-spacing: -0.03em; }
+.step p { font-size: 15.5px; margin-top: 8px; flex: 1; }
+.snip {
+  margin-top: 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-sm);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--ink); overflow: hidden;
+}
+.snip-bar { padding: 7px 12px; border-bottom: 1px solid var(--line); background: var(--code-bar); color: var(--muted); font-size: 11.5px; }
+.snip pre { margin: 0; padding: 12px 14px; white-space: pre; overflow-x: auto; font: inherit; }
+@media (max-width: 1099px) { .steps { grid-template-columns: repeat(2, 1fr); row-gap: 48px; } .steps::before { display: none; } }
+@media (max-width: 599px) { .steps { grid-template-columns: 1fr; row-gap: 40px; } }
+
+/* Open source strip */
+.oss { padding: 0 0 112px; }
+.oss-card {
+  border-radius: 20px; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: 1.1fr 2fr; overflow: hidden;
+}
+.oss-intro { padding: 40px; border-right: 1px solid var(--line); background: var(--surface); }
+.oss-intro h2 { font-size: 26px; letter-spacing: -0.03em; line-height: 1.15; }
+.oss-intro p { font-size: 15.5px; margin-top: 10px; }
+.oss-intro a.repo { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-weight: 600; font-size: 15px; }
+.oss-intro a.repo svg { width: 18px; height: 18px; }
+.oss-stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+.stat { padding: 36px 32px; border-bottom: 1px solid var(--line); }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat .num { font-size: 56px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+.stat .lbl { margin-top: 10px; font-size: 15px; color: var(--ink); font-weight: 500; }
+.reqs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; padding: 22px 32px; align-items: center; }
+.reqs .lbl { font-size: 13px; color: var(--muted); font-weight: 600; margin-right: 6px; }
+.req { font-family: var(--font-mono); font-size: 13px; color: var(--ink); padding: 5px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+@media (max-width: 959px) {
+  .oss-card { grid-template-columns: 1fr; }
+  .oss-intro { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 599px) {
+  .oss { padding-bottom: 72px; }
+  .oss-intro { padding: 28px 22px; }
+  .oss-stats { grid-template-columns: 1fr; }
+  .stat { padding: 24px 22px; display: flex; align-items: center; gap: 18px; }
+  .stat + .stat { border-left: 0; }
+  .stat .num { font-size: 44px; min-width: 1.2ch; }
+  .stat .lbl { margin-top: 0; }
+  .reqs { padding: 20px 22px; }
+}
+
+/* CTA */
+.cta { padding: 0 0 112px; }
+.cta-card {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 72px 48px; text-align: center;
+  background: var(--surface-tint); border: 1px solid #E2DFFF;
+}
+.cta-card::before {
+  content: ""; position: absolute; left: 50%; top: -1px; width: min(560px, 80%); height: 4px; transform: translateX(-50%);
+  border-radius: 0 0 4px 4px; background: var(--grad);
+}
+.cta-card svg.mark { width: 56px; height: 56px; margin: 0 auto 24px; }
+.cta-card h2 { font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.04em; max-width: 18ch; margin: 0 auto; }
+.cta-card p { margin: 16px auto 0; max-width: 36rem; font-size: 1.12rem; }
+.cta-card .hero-actions { justify-content: center; }
+@media (max-width: 599px) { .cta { padding-bottom: 72px; } .cta-card { padding: 48px 20px; } }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding: 48px 0 56px; font-size: 14.5px; }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start; justify-content: space-between; }
+.footer-inner p { margin-top: 12px; color: var(--muted); max-width: 30rem; }
+.footer-links { display: flex; gap: 48px; flex-wrap: wrap; }
+.footer-links h3 { font-size: 13px; letter-spacing: 0; color: var(--ink); margin-bottom: 12px; font-weight: 600; }
+.footer-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.footer-links a { color: var(--body); }
+.footer-links a:hover { color: var(--indigo); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shared gradient for the logo mark. Not display:none, so gradients render. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset=".55" stop-color="#C056E0"/>
+      <stop offset="1" stop-color="#FF7A59"/>
+    </linearGradient>
+    <symbol id="mark" viewBox="0 0 32 32">
+      <path d="M16 3.5 L28.5 11.5 H3.5 Z" fill="url(#markGrad)" stroke="url(#markGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="5.5" y="14" width="4.4" height="11" rx="2.2" fill="#0A2540"/>
+      <rect x="13.8" y="14" width="4.4" height="11" rx="2.2" fill="#0A2540"/>
+      <rect x="22.1" y="14" width="4.4" height="11" rx="2.2" fill="#0A2540"/>
+      <rect x="3" y="26.6" width="26" height="3" rx="1.5" fill="#0A2540"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="Pediment home">
+      <svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+      pediment
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/Bergert-Digital/Pediment">GitHub</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn-primary btn-sm" href="https://github.com/Bergert-Digital/Pediment">Get started</a>
+      <details class="menu">
+        <summary aria-label="Open menu">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+        </summary>
+        <nav class="menu-panel" aria-label="Mobile">
+          <a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a>
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="https://github.com/Bergert-Digital/Pediment">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-band" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow-pill"><span class="tag">Open source</span> WordPress framework for agencies</p>
+        <h1 id="hero-title">One plugin carries <span class="grad-text">every client site.</span></h1>
+        <p class="lede">Pediment puts your agency's site machinery into one WordPress plugin, and each client site keeps only a small theme with its brand.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="#how">See how it works</a>
+        </div>
+        <p class="hero-cmd">New client? <code><b>/</b>pediment:start</code> scaffolds the site in one step.</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="scene-wrap" id="scene">
+          <svg class="scene" viewBox="0 0 560 500" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity=".97"/>
+                <stop offset=".38" stop-color="#fff" stop-opacity=".82"/>
+                <stop offset="1" stop-color="#fff" stop-opacity=".40"/>
+              </linearGradient>
+              <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset="1" stop-color="#EEF0FF"/>
+              </linearGradient>
+              <linearGradient id="platTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+                <stop offset="1" stop-color="#fff" stop-opacity=".95"/>
+              </linearGradient>
+              <linearGradient id="platFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset="1" stop-color="#F3F2FF"/>
+              </linearGradient>
+              <linearGradient id="pedGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset="1" stop-color="#F7F8FC"/>
+              </linearGradient>
+              <linearGradient id="glintGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#fff" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="soft" x="-20%" y="-30%" width="140%" height="180%">
+                <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#1B1150" flood-opacity=".28"/>
+              </filter>
+              <filter id="softSm" x="-30%" y="-30%" width="160%" height="180%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1B1150" flood-opacity=".22"/>
+              </filter>
+              <filter id="blur" x="-20%" y="-200%" width="140%" height="500%">
+                <feGaussianBlur stdDeviation="11"/>
+              </filter>
+              <clipPath id="shaftClip">
+                <rect x="87" y="240" width="56" height="150" rx="6"/>
+                <rect x="197" y="240" width="56" height="150" rx="6"/>
+                <rect x="307" y="240" width="56" height="150" rx="6"/>
+                <rect x="417" y="240" width="56" height="150" rx="6"/>
+              </clipPath>
+            </defs>
+
+            <!-- ground shadow -->
+            <ellipse class="a-shadow" cx="280" cy="486" rx="250" ry="12" fill="#1B1150" opacity=".35" filter="url(#blur)"/>
+
+            <!-- platform (stylobate) -->
+            <g class="a-platform">
+              <path d="M36 404 H524 L548 424 H12 Z" fill="url(#platTop)"/>
+              <path d="M12 424 H548 V462 Q548 476 534 476 H26 Q12 476 12 462 Z" fill="url(#platFront)" filter="url(#softSm)"/>
+              <path d="M12 424 H548" stroke="#fff" stroke-width="1.5"/>
+            </g>
+
+            <!-- labels on the platform -->
+            <g font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+              <g class="a-chip" style="--i:0">
+                <rect x="65" y="438" width="100" height="24" rx="12" fill="#EEF0FF"/>
+                <text x="115" y="454.5" fill="#3730A3">Design system</text>
+              </g>
+              <g class="a-chip" style="--i:1">
+                <rect x="193" y="438" width="64" height="24" rx="12" fill="#EEF0FF"/>
+                <text x="225" y="454.5" fill="#3730A3">Forms</text>
+              </g>
+              <g class="a-chip" style="--i:2">
+                <rect x="296" y="438" width="78" height="24" rx="12" fill="#EEF0FF"/>
+                <text x="335" y="454.5" fill="#3730A3">Seeding</text>
+              </g>
+              <g class="a-chip" style="--i:3">
+                <rect x="404" y="438" width="82" height="24" rx="12" fill="#EEF0FF"/>
+                <text x="445" y="454.5" fill="#3730A3">Updates</text>
+              </g>
+            </g>
+
+            <!-- pillars -->
+            <g>
+              <g class="a-pillar" style="--i:0">
+                <rect x="77" y="226" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+                <rect x="87" y="240" width="56" height="150" rx="6" fill="url(#glass)" stroke="#fff" stroke-opacity=".9"/>
+                <path d="M103 248 V382 M115 248 V382 M127 248 V382" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+                <rect x="77" y="390" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+              </g>
+              <g class="a-pillar" style="--i:1">
+                <rect x="187" y="226" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+                <rect x="197" y="240" width="56" height="150" rx="6" fill="url(#glass)" stroke="#fff" stroke-opacity=".9"/>
+                <path d="M213 248 V382 M225 248 V382 M237 248 V382" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+                <rect x="187" y="390" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+              </g>
+              <g class="a-pillar" style="--i:2">
+                <rect x="297" y="226" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+                <rect x="307" y="240" width="56" height="150" rx="6" fill="url(#glass)" stroke="#fff" stroke-opacity=".9"/>
+                <path d="M323 248 V382 M335 248 V382 M347 248 V382" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+                <rect x="297" y="390" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+              </g>
+              <g class="a-pillar" style="--i:3">
+                <rect x="407" y="226" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+                <rect x="417" y="240" width="56" height="150" rx="6" fill="url(#glass)" stroke="#fff" stroke-opacity=".9"/>
+                <path d="M433 248 V382 M445 248 V382 M457 248 V382" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+                <rect x="407" y="390" width="76" height="14" rx="5" fill="url(#capGrad)"/>
+              </g>
+              <!-- idle glint across the glass -->
+              <g clip-path="url(#shaftClip)">
+                <rect class="a-glint" x="60" y="236" width="40" height="160" fill="url(#glintGrad)" opacity="0" transform="skewX(-12)"/>
+                <rect class="a-glint" x="280" y="236" width="40" height="160" fill="url(#glintGrad)" opacity="0" transform="skewX(-12)" style="animation-delay:4.4s"/>
+              </g>
+            </g>
+
+            <!-- entablature: the client's site, as a browser bar -->
+            <g class="a-entab">
+              <rect x="40" y="186" width="480" height="40" rx="9" fill="#fff" filter="url(#softSm)"/>
+              <circle cx="62" cy="206" r="4.5" fill="#FF5F57"/>
+              <circle cx="77" cy="206" r="4.5" fill="#FEBC2E"/>
+              <circle cx="92" cy="206" r="4.5" fill="#28C840"/>
+              <rect x="150" y="196" width="260" height="20" rx="10" fill="#F1F4F9"/>
+              <path d="M209 203.5 v-1.5 a3 3 0 0 1 6 0 v1.5" fill="none" stroke="#5B6B7F" stroke-width="1.4"/>
+              <rect x="207.5" y="203.5" width="9" height="7" rx="1.5" fill="#5B6B7F"/>
+              <text class="brand-swap" id="sceneUrl" x="224" y="210" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0A2540">clinic.example</text>
+              <rect x="444" y="199" width="54" height="14" rx="7" style="fill: var(--brand)" opacity=".9"/>
+              <rect x="432" y="203" width="6" height="6" rx="1" fill="#CBD5E1"/>
+            </g>
+
+            <!-- pediment: carries the client's brand -->
+            <g class="a-pediment">
+              <path d="M280 74 L516 176 H44 Z" fill="url(#pedGrad)" stroke="#fff" stroke-width="12" stroke-linejoin="round" filter="url(#soft)"/>
+              <path d="M280 96 L466 168 H94 Z" style="fill: var(--brand)" fill-opacity=".10" stroke-linejoin="round"/>
+              <rect x="36" y="176" width="488" height="9" rx="4.5" style="fill: var(--brand)"/>
+              <g class="a-logo">
+                <g class="brand-swap" id="sceneLogo">
+                  <rect x="267" y="108" width="26" height="26" rx="7" style="fill: var(--brand)"/>
+                  <text id="sceneInitial" x="280" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#fff">C</text>
+                  <text id="sceneName" x="280" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#0A2540" letter-spacing="-0.3">Acme Clinic</text>
+                </g>
+              </g>
+            </g>
+          </svg>
+
+          <div class="float float-theme" aria-hidden="true">
+            <div class="float-bar"><i></i><i></i><i></i>&nbsp;theme.json</div>
+            <div class="float-body"><span class="p">"</span><span class="k">accent</span><span class="p">":</span> <span class="swatch"></span><span class="s brand-swap" id="sceneHex">"#0D9488"</span><br><span class="p">"</span><span class="k">font</span><span class="p">":</span> <span class="s">"Inter"</span></div>
+          </div>
+          <div class="float float-seed" aria-hidden="true">
+            <div class="float-bar"><i></i><i></i><i></i>&nbsp;terminal</div>
+            <div class="float-body"><span class="c">$</span> npm run seed<br><span class="okc">+</span> page home<br><span class="okc">+</span> page contact<br><span class="okc">✓</span> <span class="c">edits kept</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section section-tint" id="problem" aria-labelledby="problem-title">
+    <div class="container">
+      <p class="eyebrow">The problem</p>
+      <h2 class="h2" id="problem-title">Every client site is a copy. Every copy drifts.</h2>
+      <p class="section-lede">Agencies rebuild the same machinery for each client: the hero, the FAQ, the contact form, the deployment. The copies drift apart. You fix a bug on one site, then you fix it again on the next.</p>
+
+      <div class="problem-grid">
+        <div class="panel drift">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 3 2 17h16L10 3Z"/><path d="M10 8v4M10 14.5v.01"/></svg>
+            Today: one copy per client
+          </h3>
+          <p>The same contact form lives in three repos, in three versions.</p>
+          <ul class="site-list">
+            <li class="site-row"><span class="dot" style="background:#0D9488" aria-hidden="true">C</span><span class="url">clinic.example<small>contact-form, patched</small></span><span class="status status-ok">Fixed</span></li>
+            <li class="site-row"><span class="dot" style="background:#C2410C" aria-hidden="true">B</span><span class="url">bakery.example<small>contact-form, old copy</small></span><span class="status status-bad">Bug open</span></li>
+            <li class="site-row"><span class="dot" style="background:#1D4ED8" aria-hidden="true">L</span><span class="url">legal.example<small>contact-form, forked</small></span><span class="status status-warn">Drifted</span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6.5 10 2.3 2.3 4.7-4.6"/></svg>
+            With Pediment: one plugin under all of them
+          </h3>
+          <p>The form lives in the plugin. One fix ships as a normal WordPress update.</p>
+          <div class="plugin-row"><svg aria-hidden="true" focusable="false"><use href="#mark"/></svg> Pediment plugin <span class="status status-ok">Fix released</span></div>
+          <svg class="fanout" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M200 0 V22 M200 6 C200 14 60 10 40 22 M200 6 C200 14 340 10 360 22" fill="none" stroke="#CBD5E1" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+          <ul class="site-list">
+            <li class="site-row"><span class="dot" style="background:#0D9488" aria-hidden="true">C</span><span class="url">clinic.example<small>contact-form from the plugin</small></span><span class="status status-ok">Updated</span></li>
+            <li class="site-row"><span class="dot" style="background:#C2410C" aria-hidden="true">B</span><span class="url">bakery.example<small>contact-form from the plugin</small></span><span class="status status-ok">Updated</span></li>
+            <li class="site-row"><span class="dot" style="background:#1D4ED8" aria-hidden="true">L</span><span class="url">legal.example<small>contact-form from the plugin</small></span><span class="status status-ok">Updated</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2" id="how-title">A plugin you maintain once. A small theme per client.</h2>
+      <p class="section-lede">The plugin is the base and the pillars. The client theme is the pediment on top: brand tokens, content patterns and a seed manifest. Nothing to build.</p>
+
+      <div class="how-grid">
+        <div>
+          <div class="stack">
+            <div class="layer layer-theme">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2 18.5 7.5h-17L10 2Z"/><rect x="2" y="9" width="16" height="2.4" rx="1.2"/></svg></span>
+              <h3>Client theme <span>one per client</span></h3>
+              <p>A standalone block theme. It holds only the brand and the content structure.</p>
+              <div class="chips"><span class="chip mono">theme.json</span><span class="chip mono">patterns/</span><span class="chip mono">seed/manifest.php</span></div>
+            </div>
+            <div class="layer layer-plugin">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="4" width="3" height="11" rx="1.5"/><rect x="8.5" y="4" width="3" height="11" rx="1.5"/><rect x="14" y="4" width="3" height="11" rx="1.5"/><rect x="1.5" y="16" width="17" height="2.4" rx="1.2"/></svg></span>
+              <h3>Pediment plugin <span>shared by all sites</span></h3>
+              <p>The design system, templates, patterns and design tokens. Fixes reach every site through WordPress updates.</p>
+              <div class="chips"><span class="chip">Cards</span><span class="chip">Panels</span><span class="chip">Stats</span><span class="chip">Steps</span><span class="chip">FAQs</span><span class="chip">Forms</span><span class="chip">9 MCP tools</span></div>
+            </div>
+            <div class="layer layer-wp">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M4 7.5h12M4 12.5h12M10 2.5c2 2.2 2.8 4.7 2.8 7.5S12 15.3 10 17.5M10 2.5C8 4.7 7.2 7.2 7.2 10S8 15.3 10 17.5"/></svg></span>
+              <h3>WordPress <span>6.9+, as it ships</span></h3>
+              <p>Editors use the core block editor. Polylang handles languages.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-bar" role="tablist" aria-label="Client theme files">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <button class="tab" role="tab" id="tab-manifest" aria-controls="panel-manifest" aria-selected="true">seed/manifest.php</button>
+            <button class="tab" role="tab" id="tab-theme" aria-controls="panel-theme" aria-selected="false" tabindex="-1">theme.json</button>
+          </div>
+          <div class="code-panels">
+<pre class="code-body" id="panel-manifest" role="tabpanel" aria-labelledby="tab-manifest" tabindex="0"><code><span class="kw">&lt;?php</span>
+<span class="kw">return</span> <span class="kw">array</span><span class="p">(</span>
+	<span class="s">'version'</span> <span class="p">=&gt;</span> <span class="n">1</span><span class="p">,</span>
+	<span class="s">'pages'</span>   <span class="p">=&gt;</span> <span class="kw">array</span><span class="p">(</span>
+		<span class="k">'home'</span>     <span class="p">=&gt; array(</span> <span class="s">'title'</span> <span class="p">=&gt;</span> <span class="s">'Home'</span><span class="p">,</span> <span class="s">'front_page'</span> <span class="p">=&gt;</span> <span class="n">true</span> <span class="p">),</span>
+		<span class="k">'features'</span> <span class="p">=&gt; array(</span> <span class="s">'title'</span> <span class="p">=&gt;</span> <span class="s">'Features'</span> <span class="p">),</span>
+		<span class="k">'contact'</span>  <span class="p">=&gt; array(</span> <span class="s">'title'</span> <span class="p">=&gt;</span> <span class="s">'Contact'</span> <span class="p">),</span>
+	<span class="p">),</span>
+	<span class="s">'navs'</span>    <span class="p">=&gt;</span> <span class="kw">array</span><span class="p">(</span>
+		<span class="k">'primary'</span> <span class="p">=&gt; array(</span>
+			<span class="s">'title'</span> <span class="p">=&gt;</span> <span class="s">'Header Navigation'</span><span class="p">,</span>
+			<span class="s">'items'</span> <span class="p">=&gt; array(</span> <span class="c">/* features, contact */</span> <span class="p">),</span>
+		<span class="p">),</span>
+	<span class="p">),</span>
+<span class="p">);</span></code></pre>
+<pre class="code-body" id="panel-theme" role="tabpanel" aria-labelledby="tab-theme" tabindex="0" hidden><code><span class="p">{</span>
+  <span class="k">"version"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span>
+  <span class="k">"settings"</span><span class="p">: {</span>
+    <span class="k">"color"</span><span class="p">: {</span>
+      <span class="k">"palette"</span><span class="p">: [</span>
+        <span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"accent"</span><span class="p">,</span> <span class="k">"color"</span><span class="p">:</span> <span class="s">"#0D9488"</span> <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">},</span>
+    <span class="k">"typography"</span><span class="p">: {</span>
+      <span class="k">"fontFamilies"</span><span class="p">: [</span>
+        <span class="p">{</span> <span class="k">"slug"</span><span class="p">:</span> <span class="s">"body"</span><span class="p">,</span> <span class="k">"fontFamily"</span><span class="p">:</span> <span class="s">"Inter"</span> <span class="p">}</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+<span class="c">// That is the whole brand layer.</span></code></pre>
+          </div>
+          <div class="code-foot"><code>npm run seed:plan</code> shows a dry run. <code>npm run seed</code> creates only what is missing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section section-tint" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <p class="eyebrow">Features</p>
+      <h2 class="h2" id="features-title">Everything a client site needs, in one place.</h2>
+      <p class="section-lede">Build the machinery once. Each client gets it, styled with its own brand.</p>
+
+      <div class="features">
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></div>
+          <h3>Design system</h3>
+          <p>Cards, panels, stats, steps, FAQs and forms. One vocabulary for every site, styled by each client's tokens.</p>
+          <div class="detail">theme.json → var(--wp--preset--color--accent)</div>
+        </article>
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4-2-7-5.5-7-10 4 0 6 2 7 4 1-2 3-4 7-4 0 4.5-3 8-7 10Z"/><path d="M12 15V3"/></svg></div>
+          <h3>Seeding</h3>
+          <p>Declare pages, menus and languages in the manifest. A seed creates only what is missing. It never overwrites an editor's work.</p>
+          <div class="detail">npm run seed:plan</div>
+        </article>
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 3.5-6 3.5H8.5"/></svg></div>
+          <h3>Git workflow</h3>
+          <p>Structure lives in git. When an editor changes a page on the live site, adopt brings that change back into the repo.</p>
+          <div class="detail">npm run adopt -- home</div>
+        </article>
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+          <h3>Updates</h3>
+          <p>Fix a block once in the plugin. Every client site gets the fix through a normal WordPress update.</p>
+          <div class="detail">Dashboard → Updates → Pediment</div>
+        </article>
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12v1.5M15 12v1.5M2 12v3M22 12v3"/></svg></div>
+          <h3>AI agents (MCP)</h3>
+          <p>9 MCP tools let AI agents read the design vocabulary and build pages. The plugin rejects any write that breaks a content or design rule.</p>
+          <div class="detail">pediment-write-page → <span class="okc">validated</span></div>
+        </article>
+        <article class="feature">
+          <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.5 3 3 6 6 7M10 5c-.5 3-3 6-6.5 7.5"/><path d="m12 21 4.5-10 4.5 10M13.5 18h6"/></svg></div>
+          <h3>Multilingual</h3>
+          <p>Declare languages in the manifest. Polylang serves them, and editors keep the core block editor.</p>
+          <div class="detail">npm run languages</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section class="section" id="workflow" aria-labelledby="workflow-title">
+    <div class="container">
+      <p class="eyebrow">Workflow</p>
+      <h2 class="h2" id="workflow-title">From empty repo to live site in four steps.</h2>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Scaffold</h3>
+          <p>Run one command in Claude Code. You get a client theme repo with CI and a local WordPress.</p>
+          <div class="snip"><div class="snip-bar">Claude Code</div><pre><span class="kw">&gt;</span> /pediment:start
+<span class="okc">✓</span> client theme repo
+<span class="okc">✓</span> CI workflow
+<span class="okc">✓</span> wp-env on :8888</pre></div>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Brand</h3>
+          <p>Set the accent colour and the font in theme.json. That is the whole brand layer.</p>
+          <div class="snip"><div class="snip-bar">theme.json</div><pre><span class="k">"slug"</span><span class="p">:</span> <span class="s">"accent"</span><span class="p">,</span>
+<span class="k">"color"</span><span class="p">:</span> <span class="s">"#0D9488"</span>
+<span class="k">"fontFamily"</span><span class="p">:</span>
+  <span class="s">"Inter"</span></pre></div>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Seed</h3>
+          <p>Declare pages and menus in the manifest. Check the dry run, then seed.</p>
+          <div class="snip"><div class="snip-bar">terminal</div><pre><span class="c">$</span> npm run seed:plan
+<span class="okc">+</span> page home
+<span class="okc">+</span> page contact
+<span class="okc">+</span> nav primary</pre></div>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h3>Ship</h3>
+          <p>Push to git and deploy. Editors work in the block editor. Plugin fixes arrive as updates.</p>
+          <div class="snip"><div class="snip-bar">terminal</div><pre><span class="c">$</span> git push
+<span class="okc">✓</span> CI passed
+<span class="c">$</span> npm run adopt -- home
+<span class="okc">✓</span> editor changes in git</pre></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section class="oss" aria-labelledby="oss-title">
+    <div class="container">
+      <div class="oss-card">
+        <div class="oss-intro">
+          <h2 id="oss-title">Open source. Normal WordPress.</h2>
+          <p>Pediment is GPL software. Read the code, fork it, and run it on any host that runs WordPress.</p>
+          <a class="repo" href="https://github.com/Bergert-Digital/Pediment">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+            Bergert-Digital/Pediment
+          </a>
+        </div>
+        <div class="oss-stats">
+          <div class="stat"><span class="num">1</span><p class="lbl">plugin for all client sites</p></div>
+          <div class="stat"><span class="num">0</span><p class="lbl">build steps in a client theme</p></div>
+          <div class="stat"><span class="num">9</span><p class="lbl">MCP tools for AI agents</p></div>
+          <div class="reqs"><span class="lbl">Requires</span><span class="req">WordPress 6.9+</span><span class="req">PHP 8.1+</span><span class="req">GPL-2.0-or-later</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-card">
+        <svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <h2 id="cta-title">Build the machinery once. Put every client on it.</h2>
+        <p>Get the plugin on GitHub, or scaffold your next client site with <code>/pediment:start</code>.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Bergert-Digital/Pediment">Get started
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Bergert-Digital/Pediment#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a class="brand" href="#top" aria-label="Pediment home">
+        <svg aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        pediment
+      </a>
+      <p>A WordPress framework for agency client sites. Open source under GPL-2.0-or-later.</p>
+    </div>
+    <div class="footer-links">
+      <nav aria-label="Product">
+        <h3>Product</h3>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Resources">
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="https://github.com/Bergert-Digital/Pediment#readme">Docs</a></li>
+          <li><a href="https://github.com/Bergert-Digital/Pediment">GitHub</a></li>
+          <li><a href="https://github.com/Bergert-Digital/Pediment/issues">Issues</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Code tabs: both panels share one grid cell, so switching never moves the page.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      select(next); next.focus();
+    });
+  });
+
+  // Drop finished entrance animations, so the cards rest in their plain CSS state.
+  document.querySelectorAll('.float').forEach(function (el) {
+    el.addEventListener('animationend', function () { el.classList.add('is-done'); });
+  });
+
+  // Close the mobile menu after a jump.
+  var menu = document.querySelector('.menu');
+  menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { menu.open = false; }); });
+
+  // Idle motion: the same pillars carry one client after another.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var brands = [
+    { name: 'Acme Clinic', initial: 'C', url: 'clinic.example', color: '#0D9488' },
+    { name: 'Acme Bakery', initial: 'B', url: 'bakery.example', color: '#C2410C' },
+    { name: 'Acme Legal',  initial: 'L', url: 'legal.example',  color: '#1D4ED8' }
+  ];
+  var scene = document.getElementById('scene');
+  var swaps = scene.querySelectorAll('.brand-swap');
+  var i = 0;
+  function next() {
+    i = (i + 1) % brands.length;
+    var b = brands[i];
+    swaps.forEach(function (el) { el.classList.add('is-out'); });
+    setTimeout(function () {
+      scene.style.setProperty('--brand', b.color);
+      document.getElementById('sceneName').textContent = b.name;
+      document.getElementById('sceneInitial').textContent = b.initial;
+      document.getElementById('sceneUrl').textContent = b.url;
+      document.getElementById('sceneHex').textContent = '"' + b.color + '"';
+      swaps.forEach(function (el) { el.classList.remove('is-out'); });
+    }, 320);
+  }
+  setTimeout(function () { next(); setInterval(next, 4000); }, 6000);
+})();
+</script>
+</body>
+</html>

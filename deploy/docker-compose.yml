@@ -1,0 +1,88 @@
+# Production stack for pediment.dev: Coolify service "Pediment Website" on bcloud-2
+# (Coolify project "Pediment"). This file is the record of the compose that Coolify runs.
+# After a change here, send it to Coolify (PATCH /services/<uuid>, docker_compose_raw) and
+# restart. deploy/README.md has the steps.
+#
+# Coolify fills the SERVICE_* variables itself (generated user and passwords) and routes
+# https://pediment.dev, https://www.pediment.dev and the old https://pedimenttheme.com and
+# https://www.pedimenttheme.com to the wordpress container. Apache sends the old domain to
+# pediment.dev with a 301.
+services:
+  wordpress:
+    image: wordpress:7.1.5-php8.3-apache
+    restart: unless-stopped
+    # No access log: we keep no log of visits. The image links both access logs to stdout;
+    # point them at /dev/null. The error log stays.
+    # Cache headers for static files, and HSTS (.dev is HTTPS-only anyway).
+    # HTML gets no Expires header, so a page change shows at once.
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        ln -sfn /dev/null /var/log/apache2/access.log
+        ln -sfn /dev/null /var/log/apache2/other_vhosts_access.log
+        a2enmod -q expires headers
+        cat > /etc/apache2/conf-enabled/pediment-headers.conf <<'CONF'
+        <IfModule mod_expires.c>
+          ExpiresActive On
+          ExpiresByType text/css "access plus 30 days"
+          ExpiresByType text/javascript "access plus 30 days"
+          ExpiresByType application/javascript "access plus 30 days"
+          ExpiresByType font/ttf "access plus 1 year"
+          ExpiresByType font/woff2 "access plus 1 year"
+          ExpiresByType image/svg+xml "access plus 30 days"
+          ExpiresByType image/png "access plus 30 days"
+          ExpiresByType image/jpeg "access plus 30 days"
+          ExpiresByType image/webp "access plus 30 days"
+          ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
+        </IfModule>
+        Header always set Strict-Transport-Security "max-age=31536000"
+        CONF
+        # The old domain: 301 to the same path on pediment.dev. It goes in sites-enabled,
+        # after 000-default.conf, so the WordPress vhost stays the default for other hosts.
+        cat > /etc/apache2/sites-enabled/pedimenttheme-redirect.conf <<'CONF'
+        <VirtualHost *:80>
+          ServerName pedimenttheme.com
+          ServerAlias www.pedimenttheme.com
+          Redirect permanent / https://pediment.dev/
+        </VirtualHost>
+        CONF
+        exec /usr/local/bin/docker-entrypoint.sh apache2-foreground
+    environment:
+      - SERVICE_FQDN_WORDPRESS_80
+      - WORDPRESS_DB_HOST=mariadb:3306
+      - WORDPRESS_DB_NAME=wordpress
+      - WORDPRESS_DB_USER=${SERVICE_USER_WORDPRESS}
+      - WORDPRESS_DB_PASSWORD=${SERVICE_PASSWORD_WORDPRESS}
+    volumes:
+      - wp_html:/var/www/html
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      # wp-login.php runs PHP and needs the database, so this fails when either is down.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/wp-login.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mariadb:
+    image: mariadb:11.4.14
+    restart: unless-stopped
+    environment:
+      - MARIADB_DATABASE=wordpress
+      - MARIADB_USER=${SERVICE_USER_WORDPRESS}
+      - MARIADB_PASSWORD=${SERVICE_PASSWORD_WORDPRESS}
+      - MARIADB_ROOT_PASSWORD=${SERVICE_PASSWORD_ROOT}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  wp_html:
+  db_data:
