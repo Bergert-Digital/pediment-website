@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/Bergert-Digital/pediment-website/compare/v1.3.0...v1.4.0) (2026-12-04)
+
+
+### Features
+
+* move production to pediment.dev on bcloud-2 ([10ee082](https://github.com/Bergert-Digital/pediment-website/commit/10ee08285ed0badc504fed787a5ec0ea544fa9e3))
+* move production to pediment.dev on bcloud-2 ([b25958f](https://github.com/Bergert-Digital/pediment-website/commit/b25958f6a7e2a8d439ca8a15b669b78529eae6c1))
+* redirect pedimenttheme.com to pediment.dev ([178b1f4](https://github.com/Bergert-Digital/pediment-website/commit/178b1f4d2c4ec4dec1965dd082db0ac9583b2e15))
+* redirect pedimenttheme.com to pediment.dev ([d35533f](https://github.com/Bergert-Digital/pediment-website/commit/d35533f5d8fa7bfddc1c72e76d55a7047bcb3d57))
+* **theme:** build the v12 homepage and the new brand ([ed9fd07](https://github.com/Bergert-Digital/pediment-website/commit/ed9fd074ee8035bf7ebe3776e29e20142857a22f))
+* **theme:** build the v12 homepage and the new brand ([a0fa81d](https://github.com/Bergert-Digital/pediment-website/commit/a0fa81d416a3606fe96144d5572537c2116253eb))
+* v12 homepage, new brand and the move to pediment.dev ([7344101](https://github.com/Bergert-Digital/pediment-website/commit/734410122956a1be617dde2acaafddf81c2ed7ce))
+
 ## [1.3.0](https://github.com/Bergert-Digital/pediment-website/compare/v1.2.1...v1.3.0) (2026-10-19)
 
 
